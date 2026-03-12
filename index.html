@@ -13,7 +13,27 @@
     <div class="circle c1"></div>
     <div class="circle c2"></div>
     <div class="circle c3"></div>
-  </div>
+  </div><!DOCTYPE html>
+<html lang="en">
+<head><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    "hi"
+</body>
+</html>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    "hi"
+</body>
+</html>
 
   <div class="card">
 
@@ -120,7 +140,7 @@
         document.getElementById("loginBtn").querySelector("span").innerText = "Welcome! ✓"
         document.getElementById("loginBtn").style.background = "#4CAF50"
         setTimeout(() => {
-          location.href = "chat.html?u=" + encodeURIComponent(username)
+          location.href = "./public/chat.html?u=" + encodeURIComponent(username)
         }, 600)
       } else {
         showError("loginError", d.message || "Invalid username or password")
@@ -158,7 +178,7 @@
         document.getElementById("regBtn").querySelector("span").innerText = "Account Created! ✓"
         document.getElementById("regBtn").style.background = "#4CAF50"
         setTimeout(() => {
-          location.href = "chat.html?u=" + encodeURIComponent(username)
+          location.href = "./public/chat.html?u=" + encodeURIComponent(username)
         }, 600)
       } else {
         showError("regError", d.message || "Registration failed")
