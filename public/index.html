@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2196F3">
+  <title>Bitgram – Login</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+  <div class="bg-circles">
+    <div class="circle c1"></div>
+    <div class="circle c2"></div>
+    <div class="circle c3"></div>
+  </div>
+
+  <div class="card">
+
+    <div class="logo">
+      <div class="logo-icon">✈️</div>
+      <div class="logo-text">Bitgram</div>
+      <div class="logo-sub">Fast & Simple Messenger</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
+      <button class="tab" id="tabRegister" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <div class="form" id="formLogin">
+      <div class="input-group">
+        <span class="input-icon">👤</span>
+        <input id="loginUser" type="text" placeholder="Username" autocomplete="username">
+      </div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+      </div>
+      <div class="error" id="loginError"></div>
+      <button class="btn" id="loginBtn" onclick="login()">
+        <span>Login</span>
+      </button>
+    </div>
+
+    <div class="form" id="formRegister" style="display:none">
+      <div class="input-group">
+        <span class="input-icon">👤</span>
+        <input id="regUser" type="text" placeholder="Choose a username" autocomplete="username">
+      </div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input id="regPass" type="password" placeholder="Choose a password" autocomplete="new-password">
+      </div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input id="regPass2" type="password" placeholder="Confirm password" autocomplete="new-password">
+      </div>
+      <div class="error" id="regError"></div>
+      <button class="btn" id="regBtn" onclick="register()">
+        <span>Create Account</span>
+      </button>
+    </div>
+
+  </div>
+
+<script>
+  // ─── Tab Switch ───
+  function switchTab(tab) {
+    const isLogin = tab === "login"
+
+    document.getElementById("tabLogin").classList.toggle("active", isLogin)
+    document.getElementById("tabRegister").classList.toggle("active", !isLogin)
+    document.getElementById("formLogin").style.display = isLogin ? "flex" : "none"
+    document.getElementById("formRegister").style.display = isLogin ? "none" : "flex"
+
+    clearErrors()
+  }
+
+  function clearErrors() {
+    document.getElementById("loginError").innerText = ""
+    document.getElementById("regError").innerText = ""
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id)
+    el.innerText = msg
+    el.classList.add("shake")
+    setTimeout(() => el.classList.remove("shake"), 400)
+  }
+
+  function setLoading(btnId, loading) {
+    const btn = document.getElementById(btnId)
+    btn.disabled = loading
+    btn.classList.toggle("loading", loading)
+    btn.querySelector("span").innerText = loading
+      ? (btnId === "loginBtn" ? "Logging in..." : "Creating...")
+      : (btnId === "loginBtn" ? "Login" : "Create Account")
+  }
+
+  // ─── Login ───
+  async function login() {
+    const username = document.getElementById("loginUser").value.trim()
+    const password = document.getElementById("loginPass").value
+
+    if (!username) return showError("loginError", "Please enter your username")
+    if (!password) return showError("loginError", "Please enter your password")
+
+    setLoading("loginBtn", true)
+
+    try {
+      const r = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      })
+      const d = await r.json()
+
+      if (d.ok) {
+        document.getElementById("loginBtn").querySelector("span").innerText = "Welcome! ✓"
+        document.getElementById("loginBtn").style.background = "#4CAF50"
+        setTimeout(() => {
+          location.href = "chat.html?u=" + encodeURIComponent(username)
+        }, 600)
+      } else {
+        showError("loginError", d.message || "Invalid username or password")
+        setLoading("loginBtn", false)
+      }
+    } catch (e) {
+      showError("loginError", "Connection error. Try again.")
+      setLoading("loginBtn", false)
+    }
+  }
+
+  // ─── Register ───
+  async function register() {
+    const username = document.getElementById("regUser").value.trim()
+    const password = document.getElementById("regPass").value
+    const password2 = document.getElementById("regPass2").value
+
+    if (!username)  return showError("regError", "Please choose a username")
+    if (username.length < 3) return showError("regError", "Username must be at least 3 characters")
+    if (!password)  return showError("regError", "Please choose a password")
+    if (password.length < 4) return showError("regError", "Password must be at least 4 characters")
+    if (password !== password2) return showError("regError", "Passwords do not match")
+
+    setLoading("regBtn", true)
+
+    try {
+      const r = await fetch("/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      })
+      const d = await r.json()
+
+      if (d.ok) {
+        document.getElementById("regBtn").querySelector("span").innerText = "Account Created! ✓"
+        document.getElementById("regBtn").style.background = "#4CAF50"
+        setTimeout(() => {
+          location.href = "chat.html?u=" + encodeURIComponent(username)
+        }, 600)
+      } else {
+        showError("regError", d.message || "Registration failed")
+        setLoading("regBtn", false)
+      }
+    } catch (e) {
+      showError("regError", "Connection error. Try again.")
+      setLoading("regBtn", false)
+    }
+  }
+
+  // ─── Enter key ───
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return
+    const loginVisible = document.getElementById("formLogin").style.display !== "none"
+    if (loginVisible) login()
+    else register()
+  })
+</script>
+
+</body>
+</html>
+
