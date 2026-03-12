@@ -1,38 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Chat</title>
-<script src="/socket.io/socket.io.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
 </head>
-
 <body>
-
-<input id="user" placeholder="username">
-<br><br>
-
-<div id="messages"></div>
-
-<input id="msg" placeholder="message">
-<button onclick="send()">send</button>
-
-<script>
-
-const socket = io();
-
-function send(){
-    const user = document.getElementById("user").value
-    const text = document.getElementById("msg").value
-
-    socket.emit("chat",{user,text})
-}
-
-socket.on("chat",(data)=>{
-    const div = document.getElementById("messages")
-    div.innerHTML += "<p><b>"+data.user+"</b>: "+data.text+"</p>"
-})
-
-</script>
-
+    "hi"
 </body>
 </html>
