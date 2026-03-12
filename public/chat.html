@@ -1,392 +1,301 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2196F3">
-  <title>Bitgram</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <title>ChatApp</title>
+  <link rel="stylesheet" href="style.css" />
   <script src="/socket.io/socket.io.js"></script>
 </head>
 <body>
 
-<div class="app">
-
-  <!-- ───── SIDEBAR ───── -->
-  <div class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <div class="logo">
-        <span class="logo-icon">✈️</span>
-        <span class="logo-text">Bitgram</span>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px">
-        <div class="my-name" id="myname"></div>
-        <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
-      </div>
+<div class="chat-app">
+  <!-- Sidebar (contacts/history) -->
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-icon">ChatApp</div>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
     </div>
 
     <div class="search-box">
-      <input type="text" id="search" placeholder="🔍 Search users..." oninput="filterUsers()">
+      <input id="searchInput" type="text" placeholder="Search users">
     </div>
 
-    <div class="section-label">Online Users</div>
-    <div id="users"></div>
+    <div id="users" class="users"></div>
   </div>
 
-  <!-- ───── CHATBOX ───── -->
-  <div class="chatbox" id="chatbox">
-
-    <div class="empty-state" id="emptyState">
-      <div class="empty-icon">✈️</div>
-      <div class="empty-title">Welcome to Bitgram</div>
-      <div class="empty-sub">Select a user to start chatting</div>
+  <!-- Chat Area -->
+  <div class="chat-area">
+    <div class="chat-topbar">
+      <button id="backBtn" class="back-btn">←</button>
+      <div id="chatTitle" class="chat-title">Select a chat</div>
     </div>
 
-    <div class="chat-wrapper" id="chatWrapper" style="display:none">
+    <div id="messages" class="messages"></div>
 
-      <div class="topbar">
-        <button class="back-btn" onclick="back()">←</button>
-        <div class="topbar-avatar" id="topbarAvatar">?</div>
-        <div class="topbar-info">
-          <div class="topbar-name" id="chatname">Select a contact</div>
-          <div class="topbar-status" id="chatstatus">online</div>
-        </div>
-      </div>
-
-      <div class="messages" id="messages"></div>
-
-      <div class="inputbar">
-        <button class="file-btn" onclick="document.getElementById('file').click()" title="Attach file">📎</button>
-        <input type="file" id="file" style="display:none">
-        <div class="file-preview" id="filePreview" style="display:none">
-          <span id="fileName"></span>
-          <button onclick="clearFile()">✕</button>
-        </div>
-        <input id="msg" type="text" placeholder="Write a message..." autocomplete="off">
-        <button class="send-btn" onclick="send()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-            <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/>
-          </svg>
-        </button>
-      </div>
-
+    <div class="input-bar">
+      <button type="button" id="attachBtn" class="attach-btn">+</button>
+      <input id="msg" type="text" class="msg-input" placeholder="Type a message">
+      <button id="sendBtn" class="send-btn">Send</button>
     </div>
   </div>
 </div>
 
+<!-- ------------------------------- -->
+<!--  Scripts for socket + UI logic -->
+<!-- ------------------------------- -->
 <script>
-  // ═══════════════════════════════════════
-  //  بررسی احراز هویت
-  // ═══════════════════════════════════════
-  let me = null
+let me = null;
+let socket = null;
+let selectedUser = null;
 
-  async function init() {
-    const res = await fetch("/me")
-    const data = await res.json()
+let recentChats = [];
+let onlineUsers = [];
+let searchResults = [];
+let currentMessages = [];
 
-    if (!data.ok) {
-      location.href = "index.html"
-      return
+const usersEl = document.getElementById("users");
+const messagesEl = document.getElementById("messages");
+const msgInput = document.getElementById("msg");
+const searchInput = document.getElementById("searchInput");
+const sendBtn = document.getElementById("sendBtn");
+const chatTitle = document.getElementById("chatTitle");
+
+// ------- Initialize -------
+fetch("/me")
+  .then(r => r.json())
+  .then(d => {
+    if (!d.user) {
+      location.href = "/";
+      return;
     }
+    me = d.user;
+    startApp();
+  });
 
-    me = data.username
-    document.getElementById("myname").innerText = me
+// ------- Start -------
+function startApp() {
+  socket = io();
 
-    // بعد از تایید هویت، socket رو وصل کن
-    startApp()
-  }
+  socket.on("connect", () => socket.emit("login", me));
 
-  init()
+  // update sidebar when history emits
+  socket.on("recentChats", list => {
+    recentChats = Array.isArray(list) ? list : [];
+    renderSidebar();
+  });
 
-  // ═══════════════════════════════════════
-  //  شروع برنامه
-  // ═══════════════════════════════════════
-  function startApp() {
-    const socket = io()
+  socket.on("onlineUsers", users => {
+    onlineUsers = Array.isArray(users) ? users : [];
+    renderSidebar();
+  });
 
-    // ✅ وقتی socket وصل شد، login بفرست
-    socket.on("connect", () => {
-      console.log("✅ Connected:", socket.id)
-      socket.emit("login", me)
-    })
+  socket.on("history", history => {
+    currentMessages = history || [];
+    renderMessages();
+    // mark as read when opened
+    if (selectedUser) socket.emit("messages:read", { chatUser: selectedUser });
+  });
 
-    socket.on("disconnect", () => {
-      console.log("❌ Disconnected")
-    })
-
-    let selectedUser = null  // ← فقط username، نه socket id
-    let allOnline = {}
-
-    const isMobile = () => window.innerWidth <= 768
-
-    // ─── View Management ───
-    function showSidebar() {
-      document.getElementById("sidebar").style.transform = "translateX(0)"
-      document.getElementById("chatbox").style.transform = "translateX(100%)"
-    }
-
-    function showChatbox() {
-      document.getElementById("sidebar").style.transform = "translateX(-100%)"
-      document.getElementById("chatbox").style.transform = "translateX(0)"
-    }
-
-    function back() {
-      if (isMobile()) showSidebar()
-    }
-
-    if (isMobile()) showSidebar()
-
-    // ─── Avatar ───
-    function getAvatar(name) {
-      return name ? name[0].toUpperCase() : "?"
-    }
-
-    function getColor(name) {
-      const colors = ["#2196F3","#1976D2","#0288D1","#039BE5","#00ACC1","#00897B","#43A047"]
-      let hash = 0
-      for (let c of name) hash = c.charCodeAt(0) + hash * 31
-      return colors[Math.abs(hash) % colors.length]
-    }
-
-    // ─── Filter ───
-    function filterUsers() {
-      const q = document.getElementById("search").value.toLowerCase()
-      document.querySelectorAll(".user-item").forEach(el => {
-        el.style.display = el.dataset.name.includes(q) ? "" : "none"
-      })
-    }
-    window.filterUsers = filterUsers
-
-    // ─── آنلاین‌ها ───
-    socket.on("online", (users) => {
-      allOnline = users
-      renderUsers(users)
-    })
-
-    function renderUsers(users) {
-      const box = document.getElementById("users")
-      box.innerHTML = ""
-      let count = 0
-
-      for (let id in users) {
-        const name = users[id]
-        if (name === me) continue
-        count++
-
-        const div = document.createElement("div")
-        div.className = "user-item" + (name === selectedUser ? " active" : "")
-        div.dataset.name = name.toLowerCase()
-        div.innerHTML = `
-          <div class="user-avatar" style="background:${getColor(name)}">${getAvatar(name)}</div>
-          <div class="user-info">
-            <div class="user-name">${name}</div>
-            <div class="user-last">tap to chat</div>
-          </div>
-          <div class="online-dot"></div>
-        `
-        div.onclick = () => openChat(name)
-        box.appendChild(div)
-      }
-
-      if (count === 0) {
-        box.innerHTML = `<div class="no-users">No other users online</div>`
-      }
-    }
-
-    // ─── باز کردن چت ───
-    function openChat(name) {
-      selectedUser = name   // ✅ فقط username ذخیره میکنیم
-
-      document.getElementById("chatname").innerText = name
-      document.getElementById("chatstatus").innerText = "online"
-      document.getElementById("topbarAvatar").innerText = getAvatar(name)
-      document.getElementById("topbarAvatar").style.background = getColor(name)
-
-      document.getElementById("emptyState").style.display = "none"
-      document.getElementById("chatWrapper").style.display = "flex"
-
-      document.querySelectorAll(".user-item").forEach(el => el.classList.remove("active"))
-      document.querySelectorAll(".user-item").forEach(el => {
-        if (el.dataset.name === name.toLowerCase()) el.classList.add("active")
-      })
-
-      document.getElementById("messages").innerHTML = ""
-
-      // ✅ درخواست تاریخچه با username
-      socket.emit("getHistory", { user1: me, user2: name })
-
-      if (isMobile()) showChatbox()
-    }
-
-    // ─── تاریخچه ───
-    socket.on("history", (data) => {
-      console.log("📚 History received:", data.messages.length, "messages")
-      const box = document.getElementById("messages")
-      box.innerHTML = ""
-
-      if (!data.messages || data.messages.length === 0) {
-        const div = document.createElement("div")
-        div.className = "history-label"
-        div.innerText = "No messages yet. Say hello! 👋"
-        box.appendChild(div)
-        return
-      }
-
-      let lastDate = ""
-      data.messages.forEach(msg => {
-        const date = new Date(msg.time).toLocaleDateString("en-US", {
-          weekday: "long", month: "short", day: "numeric"
-        })
-        if (date !== lastDate) {
-          lastDate = date
-          const label = document.createElement("div")
-          label.className = "date-label"
-          label.innerText = date
-          box.appendChild(label)
-        }
-        const side = msg.from_user === me ? "me" : "them"
-        addMessage(msg.message, msg.file, msg.file_original, side, msg.time, false)
-      })
-
-      box.scrollTop = box.scrollHeight
-    })
-
-    // ─── دریافت پیام ───
-    socket.on("private", (data) => {
-      console.log("📨 Message received:", data)
-
-      // فقط اگر مربوط به چت فعلی باشه نمایش بده
-      if (
+  socket.on("private", data => {
+    updateRecentFromIncoming(data);
+    const relatedToCurrent =
+      selectedUser &&
+      (
         (data.from === selectedUser && data.to === me) ||
         (data.from === me && data.to === selectedUser)
-      ) {
-        const side = data.from === me ? "me" : "them"
-        addMessage(data.message, data.file, data.fileOriginal, side, data.time, true)
-      }
-    })
+      );
 
-    // ─── نمایش پیام ───
-    function addMessage(msg, file, fileOriginal, side, time, scroll = true) {
-      const box = document.getElementById("messages")
-      const wrapper = document.createElement("div")
-      wrapper.className = "msg-wrapper " + side
-
-      const bubble = document.createElement("div")
-      bubble.className = "msg " + side
-
-      if (file) {
-        const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(fileOriginal || file)
-        if (isImage) {
-          const img = document.createElement("img")
-          img.src = "/uploads/" + encodeURIComponent(file)
-          img.className = "msg-image"
-          img.onclick = () => window.open(img.src, "_blank")
-          bubble.appendChild(img)
-        } else {
-          const a = document.createElement("a")
-          a.href = "/uploads/" + encodeURIComponent(file)
-          a.target = "_blank"
-          a.rel = "noopener noreferrer"
-          a.className = "file-link"
-          a.innerHTML = `📎 ${fileOriginal || file}`
-          bubble.appendChild(a)
-        }
-      }
-
-      if (msg) {
-        const p = document.createElement("p")
-        p.innerText = msg
-        bubble.appendChild(p)
-      }
-
-      const timeEl = document.createElement("span")
-      timeEl.className = "msg-time"
-      timeEl.innerText = time ? new Date(time).toLocaleTimeString("en-US", {
-        hour: "2-digit", minute: "2-digit"
-      }) : ""
-      bubble.appendChild(timeEl)
-
-      wrapper.appendChild(bubble)
-      box.appendChild(wrapper)
-
-      if (scroll) box.scrollTop = box.scrollHeight
+    if (relatedToCurrent) {
+      currentMessages.push(data);
+      addMessageToUI(data);
+      scrollBottom();
+      if (data.from === selectedUser && data.to === me)
+        socket.emit("messages:read", { chatUser: selectedUser });
     }
+  });
 
-    // ─── ارسال پیام ───
-    async function send() {
-      if (!selectedUser) return
-
-      const msgInput = document.getElementById("msg")
-      const fileInput = document.getElementById("file")
-      const msg = msgInput.value.trim()
-      const file = fileInput.files[0]
-      let filename = null
-      let fileOriginal = null
-
-      if (!msg && !file) return
-
-      if (file) {
-        const form = new FormData()
-        form.append("file", file)
-        const r = await fetch("/upload", { method: "POST", body: form })
-        const d = await r.json()
-        if (!d.ok) return alert("Upload failed!")
-        filename = d.file
-        fileOriginal = d.original
-        clearFile()
-      }
-
-      // ✅ to = selectedUser (username، نه socket id)
-      socket.emit("private", {
-        to: selectedUser,
-        message: msg || null,
-        file: filename,
-        fileOriginal: fileOriginal
-      })
-
-      msgInput.value = ""
-      msgInput.focus()
+  socket.on("message:ack", ({ clientId, messageId, time, status }) => {
+    const msg = currentMessages.find(m => m.clientId === clientId);
+    if (msg) {
+      msg.id = messageId;
+      msg.time = time;
+      msg.localStatus = status;
+      updateStatusUI(clientId, "sent");
     }
-    window.send = send
+  });
 
-    // ─── File Preview ───
-    document.getElementById("file").addEventListener("change", (e) => {
-      const file = e.target.files[0]
-      if (!file) return
-      document.getElementById("fileName").innerText = file.name
-      document.getElementById("filePreview").style.display = "flex"
-    })
+  socket.on("message:delivered", ({ clientId }) => updateStatusUI(clientId, "delivered"));
+  socket.on("message:read", ({ clientId }) => updateStatusUI(clientId, "read"));
 
-    window.clearFile = function() {
-      document.getElementById("file").value = ""
-      document.getElementById("filePreview").style.display = "none"
+  // listeners
+  searchInput.addEventListener("input", handleSearch);
+  sendBtn.addEventListener("click", send);
+  msgInput.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault(); send();
     }
+  });
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await fetch("/logout", { method: "POST" });
+    location.href = "/";
+  });
+  document.getElementById("backBtn").addEventListener("click", () => {
+    selectedUser = null;
+    chatTitle.textContent = "Select a chat";
+    messagesEl.innerHTML = "";
+    renderSidebar();
+  });
+}
 
-    // ─── Enter to Send ───
-    document.getElementById("msg").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault()
-        send()
-      }
-    })
+// ------- Sidebar -------
+async function handleSearch() {
+  const q = searchInput.value.trim();
+  if (!q) {
+    searchResults = []; renderSidebar(); return;
+  }
+  const r = await fetch(`/users/search?q=${encodeURIComponent(q)}`);
+  searchResults = await r.json();
+  renderSidebar();
+}
 
-    // ─── Resize ───
-    window.addEventListener("resize", () => {
-      if (!isMobile()) {
-        document.getElementById("sidebar").style.transform = ""
-        document.getElementById("chatbox").style.transform = ""
-      }
-    })
+function renderSidebar() {
+  usersEl.innerHTML = "";
 
-    // ─── Back button ───
-    window.back = back
+  if (searchInput.value.trim()) return renderSearchResults();
+
+  if (!recentChats.length) {
+    usersEl.innerHTML = `<div class='empty-users'>No chats yet</div>`;
+    return;
   }
 
-  // ─── Logout ───
-  window.logout = async function() {
-    await fetch("/logout", { method: "POST" })
-    location.href = "index.html"
+  recentChats.forEach(chat => {
+    const item = createUserItem({
+      username: chat.username,
+      subtitle: chat.lastMessage || "",
+      online: onlineUsers.includes(chat.username)
+    });
+    item.onclick = () => openChat(chat.username);
+    usersEl.appendChild(item);
+  });
+}
+
+function renderSearchResults() {
+  usersEl.innerHTML = "";
+  if (!searchResults.length) {
+    usersEl.innerHTML = `<div class='empty-users'>No users found</div>`;
+    return;
   }
+  searchResults.forEach(u => {
+    const item = createUserItem({
+      username: u.username,
+      subtitle: "Start chat",
+      online: onlineUsers.includes(u.username)
+    });
+    item.onclick = () => openChat(u.username);
+    usersEl.appendChild(item);
+  });
+}
+
+function createUserItem({ username, subtitle, online }) {
+  const div = document.createElement("div");
+  div.className = "user-item" + (selectedUser === username ? " active" : "");
+  div.innerHTML = `
+    <div class="user-avatar">${username.charAt(0).toUpperCase()}</div>
+    <div class="user-meta">
+      <div class="user-name">${escapeHtml(username)}</div>
+      <div class="user-subtitle">${escapeHtml(subtitle)}</div>
+    </div>
+    <div class="user-state ${online ? "online" : "offline"}"></div>`;
+  return div;
+}
+
+// ------- Messages -------
+function openChat(username) {
+  selectedUser = username;
+  chatTitle.textContent = username;
+  renderSidebar();
+  socket.emit("getHistory", { user1: me, user2: username });
+}
+
+function renderMessages() {
+  messagesEl.innerHTML = "";
+  if (!currentMessages.length) {
+    messagesEl.innerHTML = `<div class='empty-chat'>No messages yet</div>`;
+    return;
+  }
+  currentMessages.forEach(addMessageToUI);
+  scrollBottom();
+}
+
+function addMessageToUI(msg) {
+  const side = msg.from === me ? "out" : "in";
+  const row = document.createElement("div");
+  row.className = `msg-row ${side}`;
+  row.dataset.clientId = msg.clientId || "";
+  row.innerHTML = `
+    <div class='msg-bubble'>
+      <div class='msg-text'>${escapeHtml(msg.message || "")}</div>
+      <div class='msg-meta'>
+        <span class='msg-time'>${fmtTime(msg.time)}</span>
+        ${side === "out" ? `<span class='msg-status' data-client-id='${msg.clientId || ""}'>${statusText(msg)}</span>` : ""}
+      </div>
+    </div>`;
+  messagesEl.appendChild(row);
+}
+
+function send() {
+  if (!selectedUser) return;
+  const text = msgInput.value.trim(); if (!text) return;
+
+  const clientId = `c_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+  const now = new Date().toISOString();
+
+  const optimistic = {clientId, from: me, to: selectedUser, message: text, time: now, localStatus: "pending"};
+  currentMessages.push(optimistic);
+  addMessageToUI(optimistic);
+  scrollBottom();
+  msgInput.value = "";
+
+  socket.emit("private", { clientId, to: selectedUser, message: text });
+  upsertRecentChat({ username: selectedUser, lastMessage: text, time: now });
+  renderSidebar();
+}
+
+// ------- Status -------
+function updateStatusUI(clientId, s) {
+  const el = document.querySelector(`.msg-status[data-client-id='${clientId}']`);
+  if (!el) return;
+  if (s === "read") { el.textContent="✓✓"; el.classList.add("read"); }
+  else if (s === "delivered") { el.textContent="✓✓"; el.classList.remove("read"); }
+  else if (s === "sent") el.textContent="✓";
+}
+
+function statusText(msg) {
+  if (msg.read===1 || msg.localStatus==="read") return "✓✓";
+  if (msg.delivered===1 || msg.localStatus==="delivered") return "✓✓";
+  if (msg.localStatus==="sent" || msg.id) return "✓";
+  return "...";
+}
+
+// ------- Helpers -------
+function upsertRecentChat(chat) {
+  const i = recentChats.findIndex(x => x.username===chat.username);
+  if (i>=0) recentChats[i] = {...recentChats[i], ...chat};
+  else recentChats.unshift(chat);
+  recentChats.sort((a,b)=>new Date(b.time)-new Date(a.time));
+}
+
+function updateRecentFromIncoming(d) {
+  const other = d.from===me ? d.to : d.from;
+  upsertRecentChat({username:other,lastMessage:d.message,time:d.time});
+  renderSidebar();
+}
+
+function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+function fmtTime(iso) { if(!iso)return""; const d=new Date(iso); return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+}
 </script>
 
 </body>

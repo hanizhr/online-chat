@@ -570,5 +570,142 @@ body {
   #msg {
     font-size: 16px;
   }
+  
 }
 
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.user-item:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+.user-item.active {
+  background: rgba(255,255,255,0.08);
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #2c2f36;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.user-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.user-subtitle {
+  font-size: 12px;
+  color: #9aa0a6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-state {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.user-state.online {
+  background: #22c55e;
+}
+
+.user-state.offline {
+  background: #6b7280;
+}
+
+.empty-users,
+.empty-chat {
+  padding: 16px;
+  color: #9aa0a6;
+  text-align: center;
+}
+
+.msg-row {
+  display: flex;
+  margin: 8px 0;
+}
+
+.msg-row.in {
+  justify-content: flex-start;
+}
+
+.msg-row.out {
+  justify-content: flex-end;
+}
+
+.msg-bubble {
+  max-width: 72%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #2a2d35;
+  color: #fff;
+}
+
+.msg-row.out .msg-bubble {
+  background: #2563eb;
+}
+
+.msg-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.msg-meta {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.msg-status {
+  min-width: 18px;
+  text-align: right;
+}
+
+.msg-status.read {
+  color: #93c5fd;
+}
+
+.attach-btn {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: #2c2f36;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.attach-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
