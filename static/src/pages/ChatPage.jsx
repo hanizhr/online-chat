@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import Sidebar from "../components/chat/Sidebar";
 import ChatArea from "../components/chat/ChatArea";
 import { SocketContext } from "../contexts/SocketContext";
-import "../assets/style.css";
+
 
 const ChatPage = () => {
   const socket = useContext(SocketContext);

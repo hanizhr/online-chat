@@ -13,7 +13,6 @@ const Sidebar = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
 
-  // استخراج امن نام کاربر فعلی از کانتکست
   const currentUsername = user?.username || "";
 
   useEffect(() => {
@@ -25,8 +24,6 @@ const Sidebar = ({
     const delayDebounceFn = setTimeout(async () => {
       try {
         const results = await searchUsersApi(searchQuery);
-
-        // اطمینان از آرایه بودن نتایج جستجو برای جلوگیری از خطای .filter
         const safeResults = Array.isArray(results) ? results : [];
         setSearchResults(
           safeResults.filter(
@@ -42,7 +39,6 @@ const Sidebar = ({
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery, currentUsername]);
 
-  // اطمینان از آرایه بودن تمام لیست‌های دریافتی از پراپ‌ها
   const safeRecentChats = Array.isArray(recentChats) ? recentChats : [];
   const safeOnlineUsers = Array.isArray(onlineUsers) ? onlineUsers : [];
 
@@ -50,51 +46,53 @@ const Sidebar = ({
   const isSearchMode = searchQuery.length > 0;
 
   return (
-    <div className="sidebar">
-      <div className="sidebar-header">
-        <div className="logo">
-          <div className="logo-icon">✈️</div>
-          <div className="logo-text">ChatApp</div>
+    <div className="w-full md:w-80 h-full flex flex-col bg-slate-900/60 backdrop-blur-2xl border-e border-white/10 shrink-0">
+      
+      {/* هدر سایدبار */}
+      <div className="flex items-center justify-between p-5 border-b border-white/5 bg-white/5">
+        <div className="flex items-center gap-2">
+          <div className="text-2xl drop-shadow-md">✈️</div>
+          <div className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-200 tracking-wide">
+            Bitgram
+          </div>
         </div>
 
-        <div
-          className="my-name"
+        <button
           onClick={logout}
-          style={{
-            cursor: "pointer",
-            fontSize: "0.8rem",
-            color: "var(--text-light)",
-          }}
+          className="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-white/5 transition-all duration-300"
         >
           {currentUsername || "در حال دریافت..."} (خروج)
+        </button>
+      </div>
+
+      {/* جستجو */}
+      <div className="p-4">
+        <div className="relative">
+          <input
+            type="text"
+            placeholder="جستجوی کاربران..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full bg-black/20 text-slate-200 placeholder-slate-500 px-4 py-2.5 rounded-xl border border-white/5 focus:outline-none focus:border-blue-500/50 focus:bg-black/30 focus:ring-1 focus:ring-blue-500/50 transition-all text-sm"
+          />
         </div>
       </div>
 
-      <div className="search-box">
-        <input
-          type="text"
-          placeholder="جستجوی کاربران..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-      </div>
-
-      <div className="section-label">
+      {/* عنوان لیست */}
+      <div className="px-5 pb-2 text-xs font-semibold text-slate-400/80">
         {isSearchMode ? "نتایج جستجو" : "چت‌های اخیر"}
       </div>
 
-      <div id="users">
+      {/* لیست کاربران */}
+      <div className="flex-1 overflow-y-auto pb-4 custom-scrollbar">
         {displayList.length === 0 ? (
-          <div className="no-users">کاربری یافت نشد</div>
+          <div className="flex items-center justify-center h-20 text-slate-500 text-sm">
+            کاربری یافت نشد
+          </div>
         ) : (
           displayList.map((u, index) => {
-            // استخراج نام کاربری چه به صورت آبجکت باشد و چه به صورت رشته
             const uName = u?.username || (typeof u === "string" ? u : null);
-
-            // اگر آیتم فاقد نام معتبر است، از رندر آن صرف‌نظر کن
             if (!uName) return null;
-
-            // تولید کلید یکتا برای رفع Warning ری‌اکت
             const uniqueKey = `${uName}-${index}`;
 
             return (
@@ -104,7 +102,6 @@ const Sidebar = ({
                 isActive={selectedUser === uName}
                 isOnline={safeOnlineUsers.includes(uName)}
                 onClick={() => {
-                  // فراخوانی امن تابع انتخاب کاربر
                   onSelectUser?.(uName);
                   setSearchQuery("");
                 }}

@@ -30,16 +30,13 @@ const ChatArea = ({ selectedUser, onBack }) => {
       }
     };
 
-    // اصلاح مهم در نحوه پیدا کردن پیام برای تیک زدن
     const updateMsgStatus = (data, status) => {
       setMessages((prev) =>
         prev.map(m => {
-          // بک‌اند شناسه موقت ما را با نام clientId برمی‌گرداند
           if (m.clientId === data.clientId) {
             return {
               ...m,
               status,
-              // اگر تیک اول باشد، سرور آیدی واقعی دیتابیس (messageId) را هم می‌دهد
               ...(data.messageId ? { id: data.messageId } : {})
             };
           }
@@ -50,8 +47,6 @@ const ChatArea = ({ selectedUser, onBack }) => {
 
     socket.on("history", handleHistory);
     socket.on("private", handlePrivateMsg);
-
-    // گوش دادن به تیک‌ها
     socket.on("message:ack", (data) => updateMsgStatus(data, "sent"));
     socket.on("message:delivered", (data) => updateMsgStatus(data, "delivered"));
     socket.on("message:read", (data) => updateMsgStatus(data, "read"));
@@ -65,13 +60,12 @@ const ChatArea = ({ selectedUser, onBack }) => {
     };
   }, [socket, selectedUser, user.username]);
 
-  // اصلاح مهم در نحوه ارسال مقادیر به سرور
   const handleSend = (text) => {
     console.log("شروع ارسال");
-    const clientId = Date.now().toString(); // تغییر نام به clientId
+    const clientId = Date.now().toString(); 
 
     const newMsg = {
-      clientId: clientId, // شناسه موقت را برای پیدا کردن در زمان تیک زدن ذخیره می‌کنیم
+      clientId: clientId, 
       id: clientId,
       from: user.username,
       to: selectedUser,
@@ -82,7 +76,6 @@ const ChatArea = ({ selectedUser, onBack }) => {
 
     setMessages((prev) => [...prev, newMsg]);
 
-    // کلیدها باید دقیقاً message و clientId باشند تا سرور بفهمد
     socket.emit("private", {
       to: selectedUser,
       message: text,
@@ -92,30 +85,44 @@ const ChatArea = ({ selectedUser, onBack }) => {
     console.log("رفت سمت سوکت با clientId:", clientId);
   };
 
+  // حالت انتخاب نشدن کاربر (Empty State)
   if (!selectedUser) {
     return (
-      <div className="chat-area">
-        <div className="empty-state">
-          <div className="empty-icon">💬</div>
-          <div className="empty-title">به Bitgram خوش آمدید</div>
-          <div className="empty-sub">برای شروع گفتگو، یک کاربر را انتخاب کنید یا جستجو کنید.</div>
+      
+      <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/80 h-full">
+        <div className="flex flex-col items-center justify-center bg-white/5 backdrop-blur-2xl p-10 rounded-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] text-center max-w-sm mx-4">
+          <div className="text-6xl mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">💬</div>
+          <h2 className="text-2xl font-bold text-slate-100 mb-3 tracking-wide">به Bitgram خوش آمدید</h2>
+          <p className="text-slate-400 text-sm leading-relaxed">
+            برای شروع گفتگو، یک کاربر را از لیست انتخاب کنید یا نام او را جستجو نمایید.
+          </p>
         </div>
       </div>
     );
   }
 
+  // ناحیه اصلی چت
   return (
-    <div className="chat-area">
-      <div className="chat-wrapper">
-        <div className="topbar">
-          <button className="back-btn" onClick={onBack}>🔙</button>
-          <div className="chat-title">
-            گفتگو با <strong>{selectedUser}</strong>
-          </div>
+    <div className="flex-1 flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950/80 h-full relative overflow-hidden">
+      
+      {/* هدر چت */}
+      <div className="flex items-center px-4 py-3 md:px-6 md:py-4 bg-slate-900/60 backdrop-blur-xl border-b border-white/5 z-10 shadow-sm">
+        <button 
+          className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xl me-3 transition-colors" 
+          onClick={onBack}
+        >
+          🔙
+        </button>
+        <div className="flex flex-col">
+          <span className="text-xs text-slate-400">گفتگو با</span>
+          <strong className="text-blue-100 font-bold text-lg tracking-wide">{selectedUser}</strong>
         </div>
-        <MessageList messages={messages} myUsername={user.username} />
-        <MessageInput onSend={handleSend} />
       </div>
+
+      {/* لیست پیام‌ها و ورودی */}
+      <MessageList messages={messages} myUsername={user.username} />
+      <MessageInput onSend={handleSend} />
+      
     </div>
   );
 };

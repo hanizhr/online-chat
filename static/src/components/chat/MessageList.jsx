@@ -10,14 +10,13 @@ const MessageList = ({ messages, myUsername }) => {
   }, [messages]);
 
   return (
-    <div className="chatbox">
+    <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-2 scroll-smooth">
       {messages.map((msg) => (
         <MessageBubble key={msg.id} msg={msg} isMe={msg.from_user === myUsername} />
       ))}
-      <div ref={bottomRef} />
+      <div ref={bottomRef} className="h-1" />
     </div>
   );
 };
 
 export default MessageList;
-
