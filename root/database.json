@@ -1,0 +1,20 @@
+{
+  "users": [
+    {
+      "id": "1773384017568",
+      "username": "testuser_1",
+      "password": "$2a$10$.sm7.8zP85fAUFbWzA4RXuyCzsF93M/A8BWRkTSidS47mDrrwry2q"
+    },
+    {
+      "id": "1773384816487",
+      "username": "ali",
+      "password": "$2a$10$gCRl6fLEVV/BPlWcBZv/heoSSmGPO9Cyu1cj3X/LSbpXXYW6CtdyG"
+    },
+    {
+      "id": "1773384851968",
+      "username": "hani",
+      "password": "$2a$10$kHvxrnp8TADp4hKH6NSS/e.p8JBAf/JRy7.qRCxVLdVtfo/lz0e5e"
+    }
+  ],
+  "messages": []
+}

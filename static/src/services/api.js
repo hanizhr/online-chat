@@ -1,0 +1,46 @@
+export const fetchMe = async () => {
+  const res = await fetch("/me",{
+  method: "GET",
+    credentials: "include"
+  });
+  if (!res.ok) throw new Error("Not authenticated");
+  console.log("fetch کرد")
+  return res.json();
+};
+
+export const loginApi = async (username, password) => {
+  const res = await fetch("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: 'include',
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) throw new Error("نام کاربری یا رمز عبور اشتباه است");
+  return res.json();
+};
+
+export const registerApi = async (username, password) => {
+  const res = await fetch("/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: 'include',
+    body: JSON.stringify({ username, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "خطا در ثبت نام");
+  return data;
+};
+
+export const logoutApi = async () => {
+  await fetch("/logout", {
+    method: "POST",
+    credentials: "include"
+  });
+};
+
+export const searchUsersApi = async (query) => {
+  const res = await fetch(`/search?q=${query}`);
+  if (!res.ok) throw new Error("خطا در جستجو");
+  return res.json();
+};
+
