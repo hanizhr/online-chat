@@ -13,7 +13,7 @@
   --sidebar-bg:  #ffffff;
   --chat-bg:     #E8F4FD;
   --bubble-me:   #2196F3;
-  --bubble-them: #ffffff;
+  --bubble-them: #ff0000;
   --text:        #1a1a2e;
   --text-light:  #6b7280;
   --border:      #e0e7ef;
@@ -326,6 +326,7 @@ body {
 
 .msg-wrapper.them {
   justify-content: flex-start;
+  background-color: red;
 }
 
 /* ─── Bubble ─── */
@@ -347,7 +348,7 @@ body {
 }
 
 .msg.them {
-  background: var(--bubble-them);
+  background: var(--bubble-thm);
   color: var(--text);
   border-bottom-left-radius: 4px;
 }

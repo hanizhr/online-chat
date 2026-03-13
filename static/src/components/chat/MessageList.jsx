@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import MessageBubble from "./MessageBubble";
 
 const MessageList = ({ messages, myUsername }) => {
+  console.log(messages)
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -11,7 +12,7 @@ const MessageList = ({ messages, myUsername }) => {
   return (
     <div className="chatbox">
       {messages.map((msg) => (
-        <MessageBubble key={msg.id} msg={msg} isMe={msg.from === myUsername} />
+        <MessageBubble key={msg.id} msg={msg} isMe={msg.from_user === myUsername} />
       ))}
       <div ref={bottomRef} />
     </div>

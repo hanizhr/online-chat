@@ -9,10 +9,10 @@ export const saveMessage = (payload) => {
     client_id: payload.clientId,
     from_user: payload.from,
     to_user: payload.to,
-    message: payload.message,
+    text: payload.message,
     file: payload.file || null,
     file_original: payload.fileOriginal || null,
-    time: payload.time || new Date().toISOString(),
+    timestamp: payload.time || new Date().toISOString(),
     delivered: payload.delivered || 0,
     read: payload.read || 0
   };
