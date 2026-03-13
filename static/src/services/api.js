@@ -1,10 +1,14 @@
 export const fetchMe = async () => {
-  const res = await fetch("/me",{
-  method: "GET",
+  const res = await fetch("/me", {
+    method: "GET",
     credentials: "include"
   });
+  
   if (!res.ok) throw new Error("Not authenticated");
-  console.log("fetch کرد")
+  
+  // دقت کنید: بک‌ند شما حتی اگر کاربر لاگین نباشد، استاتوس 200 با { user: null } برمی‌گرداند
+  // پس res.ok در هر دو حالت true است. هندل کردن لاگین بودن یا نبودن در AuthContext انجام می‌شود
+  console.log("fetch کرد");
   return res.json();
 };
 
@@ -12,7 +16,7 @@ export const loginApi = async (username, password) => {
   const res = await fetch("/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    credentials: 'include',
+    credentials: "include",
     body: JSON.stringify({ username, password }),
   });
   if (!res.ok) throw new Error("نام کاربری یا رمز عبور اشتباه است");
@@ -23,7 +27,7 @@ export const registerApi = async (username, password) => {
   const res = await fetch("/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    credentials: 'include',
+    credentials: "include",
     body: JSON.stringify({ username, password }),
   });
   const data = await res.json();
@@ -39,8 +43,11 @@ export const logoutApi = async () => {
 };
 
 export const searchUsersApi = async (query) => {
-  const res = await fetch(`/search?q=${query}`);
+  const res = await fetch(`/search?q=${query}`, {
+    method: "GET",
+    // اضافه کردن این خط بسیار حیاتی است، وگرنه میدلور requireAuth در بک‌اند اجازه جستجو نمی‌دهد
+    credentials: "include" 
+  });
   if (!res.ok) throw new Error("خطا در جستجو");
   return res.json();
 };
-
