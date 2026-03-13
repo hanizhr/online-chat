@@ -14,7 +14,102 @@
       "id": "1773384851968",
       "username": "hani",
       "password": "$2a$10$kHvxrnp8TADp4hKH6NSS/e.p8JBAf/JRy7.qRCxVLdVtfo/lz0e5e"
+    },
+    {
+      "id": "1773424042682",
+      "username": "test",
+      "password": "$2a$10$5xkYQ4IGVUCoVKwNtQEjReeneQqUvwPYKmnrU6TVrYNh7E3JrkJW2"
+    },
+    {
+      "id": "1773424130458",
+      "username": "t",
+      "password": "$2a$10$FYMegl0o/.KJzFOKmZUFVeX2ZtDp/637TwMH24V2TwtV6cMX0IBH6"
     }
   ],
-  "messages": []
+  "messages": [
+    {
+      "id": 1773423638363,
+      "client_id": "1773423638358",
+      "from_user": {},
+      "to_user": "testuser_1",
+      "message": "asdf",
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-13T17:40:38.362Z",
+      "delivered": 0,
+      "read": 0
+    },
+    {
+      "id": 1773423673593,
+      "client_id": "1773423673591",
+      "from_user": "hani",
+      "to_user": "ali",
+      "message": "asdf",
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-13T17:41:13.593Z",
+      "delivered": 1,
+      "read": 1
+    },
+    {
+      "id": 1773423696122,
+      "client_id": "1773423696120",
+      "from_user": {},
+      "to_user": "ali",
+      "message": "12",
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-13T17:41:36.122Z",
+      "delivered": 0,
+      "read": 0
+    },
+    {
+      "id": 1773424220828,
+      "client_id": "1773424220826",
+      "from_user": "test",
+      "to_user": "t",
+      "message": "sghl",
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-13T17:50:20.827Z",
+      "delivered": 1,
+      "read": 0
+    },
+    {
+      "id": 1773426225709,
+      "client_id": "1773426225685",
+      "from_user": "ali",
+      "to_user": "hani",
+      "message": "asfd",
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-13T18:23:45.708Z",
+      "delivered": 1,
+      "read": 1
+    },
+    {
+      "id": 1773426272901,
+      "client_id": "1773426272899",
+      "from_user": "ali",
+      "to_user": "hani",
+      "message": "salam",
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-13T18:24:32.901Z",
+      "delivered": 1,
+      "read": 1
+    },
+    {
+      "id": 1773426336605,
+      "client_id": "1773426336604",
+      "from_user": "hani",
+      "to_user": "ali",
+      "message": "asdf",
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-13T18:25:36.605Z",
+      "delivered": 1,
+      "read": 1
+    }
+  ]
 }

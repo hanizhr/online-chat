@@ -9,36 +9,49 @@ const ChatArea = ({ selectedUser, onBack }) => {
   const socket = useContext(SocketContext);
   const [messages, setMessages] = useState([]);
 
-  // گرفتن تاریخچه پیام‌ها هنگام انتخاب کاربر جدید
   useEffect(() => {
     if (selectedUser && socket) {
       setMessages([]);
-      socket.emit("history", { with: selectedUser });
+      socket.emit("getHistory", {user1: user.username, user2: selectedUser});
     }
   }, [selectedUser, socket]);
 
-  // مدیریت رویدادهای سوکت مرتبط با پیام‌ها
   useEffect(() => {
     if (!socket) return;
 
     const handleHistory = (historyMessages) => setMessages(historyMessages);
-    
+
     const handlePrivateMsg = (msg) => {
-      // اگر پیام به چت باز شده مربوط است
       if (msg.from === selectedUser || msg.to === selectedUser) {
         setMessages((prev) => [...prev, msg]);
         if (msg.to === user.username) {
-          socket.emit("read", { messageId: msg.id, from: msg.from });
+          socket.emit("messages:read", { chatUser: msg.from });
         }
       }
     };
 
+    // اصلاح مهم در نحوه پیدا کردن پیام برای تیک زدن
     const updateMsgStatus = (data, status) => {
-      setMessages((prev) => prev.map(m => m.id === data.messageId ? { ...m, status } : m));
+      setMessages((prev) =>
+        prev.map(m => {
+          // بک‌اند شناسه موقت ما را با نام clientId برمی‌گرداند
+          if (m.clientId === data.clientId) {
+            return {
+              ...m,
+              status,
+              // اگر تیک اول باشد، سرور آیدی واقعی دیتابیس (messageId) را هم می‌دهد
+              ...(data.messageId ? { id: data.messageId } : {})
+            };
+          }
+          return m;
+        })
+      );
     };
 
     socket.on("history", handleHistory);
     socket.on("private", handlePrivateMsg);
+
+    // گوش دادن به تیک‌ها
     socket.on("message:ack", (data) => updateMsgStatus(data, "sent"));
     socket.on("message:delivered", (data) => updateMsgStatus(data, "delivered"));
     socket.on("message:read", (data) => updateMsgStatus(data, "read"));
@@ -52,13 +65,31 @@ const ChatArea = ({ selectedUser, onBack }) => {
     };
   }, [socket, selectedUser, user.username]);
 
+  // اصلاح مهم در نحوه ارسال مقادیر به سرور
   const handleSend = (text) => {
-  console.log("شروع ارسال")
-    const msgId = Date.now().toString(); // شناسه موقت
-    const newMsg = { id: msgId, from: user.username, to: selectedUser, text, timestamp: new Date(), status: "sending" };
+    console.log("شروع ارسال");
+    const clientId = Date.now().toString(); // تغییر نام به clientId
+
+    const newMsg = {
+      clientId: clientId, // شناسه موقت را برای پیدا کردن در زمان تیک زدن ذخیره می‌کنیم
+      id: clientId,
+      from: user.username,
+      to: selectedUser,
+      text: text,
+      timestamp: new Date(),
+      status: "sending"
+    };
+
     setMessages((prev) => [...prev, newMsg]);
-    socket.emit("private", { to: selectedUser, text, id: msgId });
-    console.log("رفت سمت سوکت")
+
+    // کلیدها باید دقیقاً message و clientId باشند تا سرور بفهمد
+    socket.emit("private", {
+      to: selectedUser,
+      message: text,
+      clientId: clientId
+    });
+
+    console.log("رفت سمت سوکت با clientId:", clientId);
   };
 
   if (!selectedUser) {
@@ -90,4 +121,3 @@ const ChatArea = ({ selectedUser, onBack }) => {
 };
 
 export default ChatArea;
-
