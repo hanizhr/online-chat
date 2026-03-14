@@ -10,9 +10,9 @@ const MessageList = ({ messages, myUsername }) => {
   }, [messages]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-2 scroll-smooth">
+    <div className="flex-1 no-scrollbar overflow-y-auto p-4 md:p-6 space-y-2 scroll-smooth">
       {messages.map((msg) => (
-        <MessageBubble key={msg.id} msg={msg} isMe={msg.from_user === myUsername} />
+        <MessageBubble key={msg.id} msg={msg} isMe={msg.from_user === myUsername || msg.from === myUsername} />
       ))}
       <div ref={bottomRef} className="h-1" />
     </div>

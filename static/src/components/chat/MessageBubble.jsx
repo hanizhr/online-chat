@@ -8,7 +8,7 @@ const MessageBubble = ({ msg, isMe }) => {
   if (msg.status === "read") statusIcon = <span className="text-blue-400">✓✓</span>;
 
   return (
-    <div className={`flex w-full mb-4 ${isMe ? "justify-end" : "justify-start"}`}>
+    <div className={`flex w-full mb-4 ${!isMe ? "justify-end" : "justify-start"}`}>
       <div 
         className={`relative max-w-[85%] md:max-w-[70%] px-4 py-2.5 backdrop-blur-md border shadow-lg flex flex-col gap-1 
           ${isMe 

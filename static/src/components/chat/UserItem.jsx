@@ -14,7 +14,7 @@ const UserItem = ({ user, isActive = false, onClick, isOnline = false }) => {
         }`}
       onClick={onClick}
     >
-      <div className="relative flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-blue-900/60 to-slate-800/60 border border-blue-400/20 text-blue-100 font-bold text-lg shrink-0 shadow-inner">
+      <div className="relative flex items-center justify-evenly w-12 h-12 rounded-full bg-gradient-to-br from-blue-900/60 to-slate-800/60 border border-blue-400/20 text-blue-100 font-bold text-lg shrink-0 shadow-inner">
         {avatarLetter}
         {isOnline && (
           <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-slate-900 rounded-full shadow-[0_0_5px_rgba(34,197,94,0.5)]"></div>

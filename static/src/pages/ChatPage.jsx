@@ -23,7 +23,8 @@ const ChatPage = () => {
   }, [socket]);
 
   return (
-    <div className="app chat-app">
+    
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-950 via-slate-950 to-blue-950 overflow-hidden font-sans ">
       <Sidebar 
         recentChats={recentChats}
         onlineUsers={onlineUsers}

@@ -328,7 +328,7 @@ const ChatArea = ({ selectedUser, onBack }) => {
     const newMsg = {
       clientId,
       id: clientId,
-      from: user.username,
+      from_user: user.username,
       to: selectedUser,
       text,
       timestamp: new Date(),
@@ -366,7 +366,7 @@ const ChatArea = ({ selectedUser, onBack }) => {
 
   if (!selectedUser) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/80 h-full">
+      <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/80 h-screen">
         <div className="flex flex-col items-center justify-center bg-white/5 backdrop-blur-2xl p-10 rounded-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] text-center max-w-sm mx-4">
           <div className="text-6xl mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">💬</div>
           <h2 className="text-2xl font-bold text-slate-100 mb-3 tracking-wide">به Bitgram خوش آمدید</h2>
@@ -379,7 +379,7 @@ const ChatArea = ({ selectedUser, onBack }) => {
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950/80 h-full relative overflow-hidden">
+    <div className="flex-1 flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950/80 h-screen relative overflow-hidden">
       <div className="flex items-center px-4 py-3 md:px-6 md:py-4 bg-slate-900/60 backdrop-blur-xl border-b border-white/5 z-10 shadow-sm">
         <button
           className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xl me-3 transition-colors"
