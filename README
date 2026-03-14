@@ -1,0 +1,2 @@
+sudo pkill -f vite
+sudo lsof -i :3000
