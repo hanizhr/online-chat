@@ -13,13 +13,20 @@ const app = express();
 const server = http.createServer(app);
 
 const PORT = process.env.PORT || 3000;
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+
+// لیست دامنه‌های مجاز را تعریف می‌کنیم
+const allowedOrigins = [
+  'http://localhost:5173', 
+  'http://kuroshin.info', 
+  'https://kuroshin.info'
+];
 
 const corsOptions = {
-  origin: CLIENT_URL,
-  methods: ["GET","POST","PUT","DELETE"],
+  origin: allowedOrigins,
+  methods: ["GET", "POST", "PUT", "DELETE"],
   credentials: true, // بسیار مهم برای تبادل کوکی و Session با React
 };
+
 
 // میان‌افزارهای سراسری
 app.use(cors(corsOptions));

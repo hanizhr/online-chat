@@ -51,7 +51,7 @@ const Sidebar = ({
       {/* هدر سایدبار */}
       <div className="flex items-center justify-between p-5 border-b border-white/5 bg-white/5">
         <div className="flex items-center gap-2">
-          <div className="text-2xl drop-shadow-md">✈️</div>
+          
           <div className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-200 tracking-wide">
             Bitgram
           </div>

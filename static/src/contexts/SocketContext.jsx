@@ -7,12 +7,11 @@ export const SocketContext = createContext();
 export const SocketProvider = ({ children }) => {
   const { user } = useContext(AuthContext);
   const [socket, setSocket] = useState(null);
-  const url = 'http://localhost:3000';
 
   useEffect(() => {
     // فقط در صورتی که کاربر وجود دارد سوکت را وصل کن
     if (user) {
-      const newSocket = io(url, {
+      const newSocket = io({
         withCredentials: true,
         autoConnect: true
       });

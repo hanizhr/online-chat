@@ -1,3 +1,4 @@
-node_module/
+root/node_modules/
+static/node_modules/
 uploads/
 root/database.json
