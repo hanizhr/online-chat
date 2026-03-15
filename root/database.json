@@ -254,6 +254,57 @@
       "time": "2026-03-14T15:20:25.348Z",
       "delivered": 1,
       "read": 1
+    },
+    {
+      "id": 1773503292776,
+      "client_id": "1773503292728",
+      "from_user": "ali",
+      "to_user": "hani",
+      "ciphertext": "3dgrCvZ56b/049B1WMhH8H/lZ89tUiDMOITIrT18zkpCxR6XXI2kHjbLcuWnjIyqVz3PvBE=",
+      "iv": "B/ASLNuV6Iomnxp8",
+      "algorithm": "AES-GCM",
+      "key_id": "demo-local-key",
+      "encrypted_session_key": null,
+      "version": 1,
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-14T15:48:12.775Z",
+      "delivered": 1,
+      "read": 1
+    },
+    {
+      "id": 1773503338583,
+      "client_id": "1773503338554",
+      "from_user": "hani",
+      "to_user": "ali",
+      "ciphertext": "z4GlPWY1QILTX9rS2P6jOvOaow==",
+      "iv": "gkJz3IpQydo2v4Lb",
+      "algorithm": "AES-GCM",
+      "key_id": "demo-local-key",
+      "encrypted_session_key": null,
+      "version": 1,
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-14T15:48:58.582Z",
+      "delivered": 1,
+      "read": 1
+    },
+    {
+      "id": 1773503625483,
+      "client_id": "1773503625459",
+      "from_user": "ali",
+      "to_user": "hani",
+      "ciphertext": "uqe8IL2hHjNJZ3n0RTQP3UGk6S6kLw==",
+      "iv": "z8HYca0Q9qGGTZCz",
+      "algorithm": "AES-GCM",
+      "key_id": "demo-local-key",
+      "encrypted_session_key": null,
+      "version": 1,
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-14T15:53:45.483Z",
+      "delivered": 0,
+      "read": 0
     }
   ]
 }
