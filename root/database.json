@@ -29,6 +29,16 @@
       "id": "1773501667043",
       "username": "mmd",
       "password": "$2a$10$db9UKecFJcK2wgnCpSiIM.mRukqhncBCPdW/HtWpLIL.4ERMupPiO"
+    },
+    {
+      "id": "1773566528547",
+      "username": "bita",
+      "password": "$2a$10$uU7VFQ/tVmpFmUc3XEBObONnyrBKDOp97TcaKq0Q2yUUXSNcImBae"
+    },
+    {
+      "id": "1773567083210",
+      "username": "raihane",
+      "password": "$2a$10$fQSW04X2pJIV7BCYaijvrepr4kNXrsS400ALfIS4c86VKs7zhQRHC"
     }
   ],
   "messages": [
@@ -303,6 +313,57 @@
       "file": null,
       "file_original": null,
       "time": "2026-03-14T15:53:45.483Z",
+      "delivered": 0,
+      "read": 0
+    },
+    {
+      "id": 1773566556068,
+      "client_id": "1773566556032",
+      "from_user": "bita",
+      "to_user": "hani",
+      "ciphertext": "fpk0w0sCoZppbaX4wwvdFlWPKPqz",
+      "iv": "dsoSTljOzwok30UU",
+      "algorithm": "AES-GCM",
+      "key_id": "demo-local-key",
+      "encrypted_session_key": null,
+      "version": 1,
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-15T09:22:36.067Z",
+      "delivered": 0,
+      "read": 0
+    },
+    {
+      "id": 1773566564167,
+      "client_id": "1773566564153",
+      "from_user": "bita",
+      "to_user": "ali",
+      "ciphertext": "W888Fv87lvkox0w3rrkLvtKovw==",
+      "iv": "YUS6+B1uoXuwP/ZW",
+      "algorithm": "AES-GCM",
+      "key_id": "demo-local-key",
+      "encrypted_session_key": null,
+      "version": 1,
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-15T09:22:44.167Z",
+      "delivered": 1,
+      "read": 1
+    },
+    {
+      "id": 1773567176716,
+      "client_id": "1773567176697",
+      "from_user": "raihane",
+      "to_user": "ali",
+      "ciphertext": "Hd0/LRyezDDqD/o5vTZFhZEdQ1X/",
+      "iv": "nF0RnB1iBubaS8bC",
+      "algorithm": "AES-GCM",
+      "key_id": "demo-local-key",
+      "encrypted_session_key": null,
+      "version": 1,
+      "file": null,
+      "file_original": null,
+      "time": "2026-03-15T09:32:56.715Z",
       "delivered": 0,
       "read": 0
     }

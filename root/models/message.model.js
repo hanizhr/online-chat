@@ -238,11 +238,12 @@ export const getRecentChats = (username) => {
         delivered: msg.delivered,
         from_user: msg.from_user
       });
+      // console.log(chat_with)
     }
   });
 
   const recentChats = Array.from(chatsMap.values());
   recentChats.sort((a, b) => new Date(b.last_time) - new Date(a.last_time));
-
+  // console.log(recentChats)
   return recentChats;
 };

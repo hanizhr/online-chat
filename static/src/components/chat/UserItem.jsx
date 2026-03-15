@@ -1,7 +1,7 @@
 import React from "react";
 
 const UserItem = ({ user, isActive = false, onClick, isOnline = false }) => {
-  const username = user?.username || (typeof user === "string" ? user : "کاربر نامشخص");
+  const username = user?.chat_with || (typeof user === "string" ? user : "کاربر نامشخص");
   const subtitle = user?.subtitle || "";
   const avatarLetter = username ? username.charAt(0).toUpperCase() : "?";
 
