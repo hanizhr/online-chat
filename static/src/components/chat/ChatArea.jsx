@@ -90,7 +90,33 @@ const ChatArea = ({ selectedUser, onBack }) => {
   const { user } = useContext(AuthContext);
   const socket = useContext(SocketContext);
   const [messages, setMessages] = useState([]);
+const goBack = () => {
+    console.log("go back function executed");
+    onBack()
+  };
 
+  useEffect(() => {
+    // اضافه کردن state به history
+    window.history.pushState(null, "", window.location.href);
+
+    const handlePopState = () => {
+      goBack();
+
+      // جلوگیری از رفتن به صفحه قبلی
+      window.history.pushState(null, "", window.location.href);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    window.addEventListener("keydown",(e)=>{
+      if (e.key === "Backspace"){
+        e.preventDefault()
+        onBack()
+      }
+    })
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
   useEffect(() => {
     if (selectedUser && socket) {
       setMessages([]);
@@ -235,7 +261,7 @@ const ChatArea = ({ selectedUser, onBack }) => {
 
   if (!selectedUser) {
     return (
-      <div className=" hidden md:flex md:flex-1 items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/80 h-screen">
+      <div className=" hidden md:flex flex-1 items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/80 h-screen">
         <div className="flex flex-col items-center justify-center bg-white/5 backdrop-blur-2xl p-10 rounded-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] text-center max-w-sm mx-4">
           <div className="text-6xl mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">💬</div>
           <h2 className="text-2xl font-bold text-slate-100 mb-3 tracking-wide">به Bitgram خوش آمدید</h2>

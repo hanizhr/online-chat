@@ -364,8 +364,8 @@
       "file": null,
       "file_original": null,
       "time": "2026-03-15T09:32:56.715Z",
-      "delivered": 0,
-      "read": 0
+      "delivered": 1,
+      "read": 1
     }
   ]
 }
