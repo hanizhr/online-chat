@@ -245,29 +245,36 @@ const ChatArea = ({ selectedUser, onBack }) => {
 
   if (!selectedUser) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-gray-500">
-        <p>یک مخاطب را از لیست سمت چپ انتخاب کنید.</p>
+      <div className=" hidden md:flex flex-1 items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/8">
+        <div className="flex flex-col items-center justify-center bg-white/5 backdrop-blur-2xl p-10 rounded-3xl border" >
+          <div className="text-6xl mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">💬</div>
+          <h2 className="text-2xl font-bold text-slate-100 mb-3 tracking-wide">به Bitgram خوش آمدید</h2>
+          <p className="text-slate-400 text-sm leading-relaxed">
+            برای شروع گفتگو، یک کاربر را از لیست انتخاب کنید یا نام او را جستجو نمایید.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col">
-      {/* هدر موبایل برای برگشت */}
-      <div className="md:hidden flex items-center p-3 border-b border-gray-700">
+    <div className="flex-1 flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950/80 h-screen relativ">
+      <div className="flex items-center justify-between px-4 py-3 md:px-6 md:py-4 bg-slate-900/60 backdrop-blur-xl border-b border-whit">
         <button
+          class="text-white"
           onClick={onBack}
-          className="mr-2 text-gray-300 hover:text-white"
-        >
-          ←
+          >
+          <span className="fixed bg-white w-3 h-1 rounded-l-full rotate-45 -translate-y-1"></span>
+          <span className="fixed bg-white w-5 h-1 rounded-full"></span>
+          <span className="fixed bg-white w-3 h-1 rounded-l-full -rotate-45 translate-y-1"></span>
         </button>
-        <div className="font-semibold text-white">{selectedUser}</div>
+        <div className="flex flex-col">
+          
+          <strong className="text-blue-100 font-bold text-lg tracking-wide">{selectedUser}</strong>
+        </div>
       </div>
 
-      {/* لیست پیام‌ها */}
       <MessageList messages={messages} myUsername={user.username} />
-
-      {/* ورودی پیام */}
       <MessageInput onSend={handleSend} />
     </div>
   );
