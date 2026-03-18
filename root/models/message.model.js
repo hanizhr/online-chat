@@ -1,249 +1,103 @@
-// import { readDb, writeDb } from '../config/database.js';
+import { client } from '../config/database.js';
 
-// export const saveMessage = (payload) => {
-//   const db = readDb();
-//   if (!db.messages) db.messages = [];
+// ۱. ذخیره پیام رمزنگاری شده در دیتابیس
+export const saveMessage = async (payload) => {
+  const id = payload.id || Date.now().toString();
+  const clientId = payload.clientId || id;
+  const {
+    fromUser,
+    toUser,
+    content = '',
+    messageType = 'text',
+    mediaUrl = '',
+    ciphertext = null,
+    iv = null,
+    algorithm = 'AES-GCM',
+    keyId = null,
+    encryptedSessionKey = null,
+    encryptionVersion = 1,
+    isRead = 0,
+    isDelivered = 0,
+    createdAt = new Date().toISOString()
+  } = payload;
 
-//   const newMessage = {
-//     id: Date.now(), // در دیتابیس جیسون از تایم‌استمپ به عنوان آیدی یکتا استفاده می‌کنیم
-//     client_id: payload.clientId,
-//     from_user: payload.from,
-//     to_user: payload.to,
-//     text: payload.message,
-//     file: payload.file || null,
-//     file_original: payload.fileOriginal || null,
-//     timestamp: payload.time || new Date().toISOString(),
-//     delivered: payload.delivered || 0,
-//     read: payload.read || 0
-//   };
-
-//   db.messages.push(newMessage);
-//   writeDb(db);
-  
-//   // خروجی آیدی پیام ذخیره شده است (معادل info.lastInsertRowid در SQLite)
-//   return newMessage.id; 
-// };
-
-// export const getHistory = (user1, user2, limit = 100) => {
-//   const db = readDb();
-//   if (!db.messages) return [];
-
-//   // فیلتر پیام‌های بین دو کاربر
-//   const history = db.messages.filter(msg => 
-//     (msg.from_user === user1 && msg.to_user === user2) ||
-//     (msg.from_user === user2 && msg.to_user === user1)
-//   );
-
-//   // مرتب‌سازی بر اساس زمان (قدیمی به جدید)
-//   history.sort((a, b) => new Date(a.time) - new Date(b.time));
-
-//   return history.slice(-limit);
-// };
-
-// export const markMessagesAsRead = (fromUser, toUser) => {
-//   const db = readDb();
-//   if (!db.messages) return false;
-
-//   let isUpdated = false;
-
-//   db.messages.forEach(msg => {
-//     if (msg.from_user === fromUser && msg.to_user === toUser && msg.read === 0) {
-//       msg.read = 1;
-//       msg.delivered = 1;
-//       isUpdated = true;
-//     }
-//   });
-
-//   if (isUpdated) {
-//     writeDb(db);
-//   }
-  
-//   // برگرداندن true در صورت تغییر (معادل result.changes > 0)
-//   return isUpdated; 
-// };
-
-// export const markMessageAsDelivered = (messageId) => {
-//   const db = readDb();
-//   if (!db.messages) return;
-
-//   // پیدا کردن پیام با آیدی (ممکن است استرینگ یا عدد باشد)
-//   const msg = db.messages.find(m => m.id === messageId || m.id === Number(messageId));
-  
-//   if (msg && msg.delivered === 0) {
-//     msg.delivered = 1;
-//     writeDb(db);
-//   }
-// };
-
-// export const getRecentChats = (username) => {
-//   const db = readDb();
-//   if (!db.messages) return [];
-
-//   // فیلتر کردن تمام پیام‌هایی که کاربر در آن‌ها فرستنده یا گیرنده بوده است
-//   const userMessages = db.messages.filter(msg => 
-//     msg.from_user === username || msg.to_user === username
-//   );
-
-//   const chatsMap = new Map();
-
-//   // گروه‌بندی پیام‌ها بر اساس شخص مقابل (شبیه‌سازی GROUP BY)
-//   userMessages.forEach(msg => {
-//     // پیدا کردن نام شخص مقابل در چت
-//     const chat_with = msg.from_user === username ? msg.to_user : msg.from_user;
-//     const existing = chatsMap.get(chat_with);
-
-//     // اگر چتی با این شخص ثبت نشده بود، یا پیام فعلی جدیدتر از پیام ثبت شده بود
-//     if (!existing || new Date(msg.time) > new Date(existing.last_time)) {
-//       chatsMap.set(chat_with, {
-//         chat_with: chat_with,
-//         last_time: msg.time,
-//         message: msg.message,
-//         read: msg.read,
-//         delivered: msg.delivered,
-//         from_user: msg.from_user
-//       });
-//     }
-
-//   });
-  
-
-//   // تبدیل Map به آرایه و مرتب‌سازی بر اساس زمان آخرین پیام (جدید به قدیمی)
-//   const recentChats = Array.from(chatsMap.values());
-//   recentChats.sort((a, b) => new Date(b.last_time) - new Date(a.last_time));
-
-//   return recentChats;
-// };
-
-import { readDb, writeDb } from '../config/database.js';
-
-export const saveMessage = (payload) => {
-  const db = readDb();
-  if (!db.messages) db.messages = [];
-
-  const newMessage = {
-    id: Date.now(),
-    client_id: payload.clientId,
-    from_user: payload.from,
-    to_user: payload.to,
-
-    // --- E2EE fields ---
-    ciphertext: payload.ciphertext,
-    iv: payload.iv,
-    algorithm: payload.algorithm || 'AES-GCM',
-    key_id: payload.keyId || null,
-    encrypted_session_key: payload.encryptedSessionKey || null,
-    version: payload.version || 1,
-
-    file: payload.file || null,
-    file_original: payload.fileOriginal || null,
-    time: payload.time || new Date().toISOString(),
-    delivered: payload.delivered || 0,
-    read: payload.read || 0
-  };
-
-  db.messages.push(newMessage);
-  writeDb(db);
-
-  return newMessage.id;
-};
-
-export const getHistory = (user1, user2, limit = 100) => {
-  const db = readDb();
-  if (!db.messages) return [];
-
-  const history = db.messages.filter(msg =>
-    (msg.from_user === user1 && msg.to_user === user2) ||
-    (msg.from_user === user2 && msg.to_user === user1)
-  );
-
-  history.sort((a, b) => new Date(a.time) - new Date(b.time));
-
-  return history.slice(-limit).map(msg => ({
-    id: msg.id,
-    clientId: msg.client_id,
-    from: msg.from_user,
-    to: msg.to_user,
-
-    ciphertext: msg.ciphertext,
-    iv: msg.iv,
-    algorithm: msg.algorithm,
-    keyId: msg.key_id,
-    encryptedSessionKey: msg.encrypted_session_key,
-    version: msg.version || 1,
-
-    file: msg.file,
-    fileOriginal: msg.file_original,
-    time: msg.time,
-    delivered: msg.delivered,
-    read: msg.read
-  }));
-};
-
-export const markMessagesAsRead = (fromUser, toUser) => {
-  const db = readDb();
-  if (!db.messages) return false;
-
-  let isUpdated = false;
-
-  db.messages.forEach(msg => {
-    if (msg.from_user === fromUser && msg.to_user === toUser && msg.read === 0) {
-      msg.read = 1;
-      msg.delivered = 1;
-      isUpdated = true;
-    }
+  await client.execute({
+    sql: `INSERT INTO messages (
+      id, clientId, fromUser, toUser, content, messageType, mediaUrl, ciphertext, iv, algorithm, keyId, encryptedSessionKey, encryptionVersion, isRead, isDelivered, createdAt
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [
+      id, clientId, fromUser, toUser, content, messageType, mediaUrl, ciphertext, iv, algorithm, keyId, encryptedSessionKey, encryptionVersion, isRead, isDelivered, createdAt
+    ]
   });
 
-  if (isUpdated) {
-    writeDb(db);
-  }
-
-  return isUpdated;
+  return id; 
 };
 
-export const markMessageAsDelivered = (messageId) => {
-  const db = readDb();
-  if (!db.messages) return;
-
-  const msg = db.messages.find(m => m.id === messageId || m.id === Number(messageId));
-
-  if (msg && msg.delivered === 0) {
-    msg.delivered = 1;
-    writeDb(db);
-  }
+// ۲. دریافت تاریخچه پیام‌های دو کاربر
+export const getHistory = async (user1, user2) => {
+  const result = await client.execute({
+    sql: `SELECT * FROM messages 
+          WHERE (fromUser = ? AND toUser = ?) OR (fromUser = ? AND toUser = ?) 
+          ORDER BY createdAt ASC`,
+    args: [user1, user2, user2, user1]
+  });
+  
+  return result.rows;
 };
 
-export const getRecentChats = (username) => {
-  const db = readDb();
-  if (!db.messages) return [];
+// ۳. تیک آبی (خوانده شده)
+export const markMessagesAsRead = async (fromUser, toUser) => {
+  const result = await client.execute({
+    sql: `UPDATE messages SET isRead = 1 WHERE fromUser = ? AND toUser = ? AND isRead = 0`,
+    args: [fromUser, toUser]
+  });
+  
+  return result.rowsAffected > 0;
+};
 
-  const userMessages = db.messages.filter(msg =>
-    msg.from_user === username || msg.to_user === username
-  );
+// ۴. تیک دوم (دریافت شده)
+export const markMessageAsDelivered = async (messageId) => {
+  const result = await client.execute({
+    sql: `UPDATE messages SET isDelivered = 1 WHERE id = ?`,
+    args: [messageId]
+  });
+  
+  return result.rowsAffected > 0;
+};
 
+// ۵. دریافت لیست آخرین چت‌ها (Recent Chats)
+export const getRecentChats = async (username) => {
+  const result = await client.execute({
+    sql: `SELECT * FROM messages WHERE fromUser = ? OR toUser = ? ORDER BY createdAt DESC`,
+    args: [username, username]
+  });
+
+  const messages = result.rows;
   const chatsMap = new Map();
 
-  userMessages.forEach(msg => {
-    const chat_with = msg.from_user === username ? msg.to_user : msg.from_user;
-    const existing = chatsMap.get(chat_with);
+  messages.forEach(msg => {
+    const otherUser = msg.fromUser === username ? msg.toUser : msg.fromUser;
+    
+    if (!chatsMap.has(otherUser)) {
+      let lastMsgText = msg.content;
+      if (msg.messageType !== 'text') {
+        lastMsgText = `[${msg.messageType}]`;
+      } else if (msg.ciphertext) {
+        lastMsgText = 'پیام رمزنگاری شده';
+      }
 
-    if (!existing || new Date(msg.time) > new Date(existing.last_time)) {
-      chatsMap.set(chat_with, {
-        chat_with: chat_with,
-        last_time: msg.time,
-
-        // plaintext preview حذف شد
-        hasEncryptedMessage: !!msg.ciphertext,
-
-        read: msg.read,
-        delivered: msg.delivered,
-        from_user: msg.from_user
+      chatsMap.set(otherUser, {
+        contact: otherUser,
+        lastMessage: lastMsgText,
+        timestamp: msg.createdAt,
+        unreadCount: (msg.toUser === username && msg.isRead === 0) ? 1 : 0
       });
-      // console.log(chat_with)
+    } else {
+      if (msg.toUser === username && msg.isRead === 0) {
+        chatsMap.get(otherUser).unreadCount++;
+      }
     }
   });
 
-  const recentChats = Array.from(chatsMap.values());
-  recentChats.sort((a, b) => new Date(b.last_time) - new Date(a.last_time));
-  // console.log(recentChats)
-  return recentChats;
+  return Array.from(chatsMap.values());
 };

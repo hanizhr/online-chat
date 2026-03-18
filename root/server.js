@@ -8,11 +8,18 @@ import cors from 'cors';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import { initSocketService } from './services/socket.service.js';
+import { initDb } from './config/database.js'; 
+
 
 const app = express();
 const server = http.createServer(app);
 
 const PORT = process.env.PORT || 3000;
+
+
+
+// راه‌اندازی دیتابیس
+initDb(); 
 
 // لیست دامنه‌های مجاز را تعریف می‌کنیم
 const allowedOrigins = [

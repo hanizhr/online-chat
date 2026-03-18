@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
-import { createUser, getUserByUsername } from '../models/user.model.js';
+// ✅ مشکل نام تابع حل شد: createUser به registerUser تغییر یافت
+import { registerUser, getUserByUsername } from '../models/user.model.js';
 
 export const register = async (req, res) => {
   try {
@@ -8,13 +9,16 @@ export const register = async (req, res) => {
       return res.status(400).json({ error: "Username and password are required" });
     }
 
-    const existingUser = getUserByUsername(username);
+    // ✅ اضافه شدن await برای ارتباط با دیتابیس
+    const existingUser = await getUserByUsername(username);
     if (existingUser) {
       return res.status(400).json({ error: "Username already exists" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    createUser(username, hashedPassword);
+    
+    // ✅ استفاده از نام صحیح تابع و اضافه شدن await
+    await registerUser(username, hashedPassword);
 
     res.status(201).json({ ok: true, message: "User registered successfully" });
   } catch (error) {
@@ -26,7 +30,9 @@ export const register = async (req, res) => {
 export const login = async (req, res) => {
   try {
     const { username, password } = req.body;
-    const user = getUserByUsername(username);
+    
+    // ✅ اضافه شدن await (بدون این دستور، رمز عبور خوانده نمی‌شود و برنامه کرش می‌کند)
+    const user = await getUserByUsername(username);
 
     if (!user) {
       return res.status(400).json({ error: "Invalid credentials" });
@@ -58,4 +64,3 @@ export const logout = (req, res) => {
 export const getMe = (req, res) => {
   res.json({ user: req.session.user || null });
 };
-

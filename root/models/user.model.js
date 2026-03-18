@@ -1,33 +1,39 @@
-import { readDb, writeDb } from '../config/database.js';
+import { client } from '../config/database.js';
+import crypto from 'crypto';
 
-export const createUser = (username, hashedPassword) => {
-  const db = readDb();
-  const newUser = {
-    id: Date.now().toString(), // ساخت یک آیدی یکتا
-    username: username,
-    password: hashedPassword
-  };
+export const registerUser = async (username, password, profilePic = '') => {
+  const id = crypto.randomUUID();
   
-  db.users.push(newUser);
-  writeDb(db);
+  // برای جلوگیری از خطای undefined در LibSQL، حتماً مطمئن می‌شویم متغیرها undefined نیستند
+  const safeProfilePic = profilePic || '';
+
+  await client.execute({
+    sql: "INSERT INTO users (id, username, password, profilePic) VALUES (?, ?, ?, ?)",
+    args: [id, username, password, safeProfilePic]
+  });
   
-  // خروجی را شبیه به خروجی better-sqlite3 برمی‌گردانیم تا کنترلر شما خطا ندهد
-  return { lastInsertRowid: newUser.id };
+  return { id, username, profilePic: safeProfilePic };
 };
 
-export const getUserByUsername = (username) => {
-  const db = readDb();
-  // کاربر را بر اساس نام کاربری پیدا می‌کند
-  const user = db.users.find(u => u.username === username);
-  return user || undefined;
+export const getUserByUsername = async (username) => {
+  if (!username) return null;
+
+  const result = await client.execute({
+    sql: "SELECT * FROM users WHERE username = ?",
+    args: [username]
+  });
+  
+  return result.rows[0] || null;
 };
 
-export const searchUsersByQuery = (query, currentUser) => {
-  const db = readDb();
-  // جستجوی کاربران مشابه با کوئری، به جز خود کاربر فعلی
-  return db.users
-    .filter(u => u.username.includes(query) && u.username !== currentUser)
-    .map(u => ({ id: u.id, username: u.username }))
-    .slice(0, 20); // محدود کردن به ۲۰ نتیجه مثل کد قبلی شما
-};
+export const searchUsersByQuery = async (query, currentUser) => {
+  if (!query) return [];
 
+  const result = await client.execute({
+    sql: "SELECT id, username, profilePic FROM users WHERE username LIKE ? AND username != ?",
+    // استفاده از % برای جستجوی LIKE در SQL
+    args: [`%${query}%`, currentUser || '']
+  });
+  
+  return result.rows;
+};

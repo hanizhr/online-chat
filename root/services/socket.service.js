@@ -1,119 +1,3 @@
-// import { Server } from 'socket.io';
-// import { 
-//   saveMessage, getHistory, markMessagesAsRead, 
-//   markMessageAsDelivered, getRecentChats 
-// } from '../models/message.model.js';
-
-// const socketToUser = new Map();
-// const userSockets = new Map();
-
-// const addUserSocket = (username, socketId) => {
-//   socketToUser.set(socketId, username);
-//   if (!userSockets.has(username)) {
-//     userSockets.set(username, new Set());
-//   }
-//   userSockets.get(username).add(socketId);
-// };
-
-// const removeUserSocket = (socketId) => {
-//   const username = socketToUser.get(socketId);
-//   if (username) {
-//     const sockets = userSockets.get(username);
-//     if (sockets) {
-//       sockets.delete(socketId);
-//       if (sockets.size === 0) {
-//         userSockets.delete(username);
-//       }
-//     }
-//     socketToUser.delete(socketId);
-//   }
-// };
-
-// const getOnlineUsernames = () => Array.from(userSockets.keys());
-
-// export const initSocketService = (server, corsOptions) => {
-//   const io = new Server(server, { cors: corsOptions });
-
-//   const emitToUser = (username, event, data) => {
-//     const sockets = userSockets.get(username);
-//     if (sockets) {
-//       sockets.forEach(socketId => {
-//         io.to(socketId).emit(event, data);
-//       });
-//       return true;
-//     }
-//     return false;
-//   };
-
-//   io.on('connection', (socket) => {
-//     socket.on('login', ({ username }) => {
-//       if (!username) return;
-//       addUserSocket(username, socket.id);
-      
-//       socket.emit('recentChats', getRecentChats(username));
-//       io.emit('onlineUsers', getOnlineUsernames());
-//     });
-
-//     socket.on('getHistory', ({ user1, user2 }) => {
-//       const history = getHistory(user1, user2);
-//       socket.emit('history', history);
-
-//       const hasUnread = markMessagesAsRead(user2, user1);
-//       if (hasUnread) {
-//         emitToUser(user2, 'message:read', { by: user1 });
-//         socket.emit('recentChats', getRecentChats(user1));
-//         emitToUser(user2, 'recentChats', getRecentChats(user2));
-//       }
-//     });
-
-//     socket.on('private', (data) => {
-//       const from = socketToUser.get(socket.id);
-//       const { to, message, clientId = Date.now().toString() } = data;
-      
-//       if (!from || !to || !message) {console.log("بیا به socket.service"); return;};
-
-//       const payload = {
-//         clientId, from, to, message,
-//         file: null, fileOriginal: null,
-//         time: new Date().toISOString(),
-//         delivered: 0, read: 0
-//       };
-
-//       payload.id = saveMessage(payload);
-
-//       socket.emit('message:ack', { clientId, messageId: payload.id, time: payload.time, status: 'sent' });
-
-//       const isDelivered = emitToUser(to, 'private', payload);
-      
-//       if (isDelivered) {
-//         markMessageAsDelivered(payload.id);
-//         socket.emit('message:delivered', { messageId: payload.id, clientId, to });
-//       }
-
-//       emitToUser(from, 'recentChats', getRecentChats(from));
-//       emitToUser(to, 'recentChats', getRecentChats(to));
-//     });
-
-//     socket.on('messages:read', ({ chatUser }) => {
-//       const me = socketToUser.get(socket.id);
-//       if (!me) return;
-
-//       const hasUnread = markMessagesAsRead(chatUser, me);
-//       if (hasUnread) {
-//         emitToUser(chatUser, 'message:read', { by: me });
-//         socket.emit('recentChats', getRecentChats(me));
-//         emitToUser(chatUser, 'recentChats', getRecentChats(chatUser));
-//       }
-//     });
-
-//     socket.on('disconnect', () => {
-//       removeUserSocket(socket.id);
-//       io.emit('onlineUsers', getOnlineUsernames());
-//     });
-//   });
-// };
-
-
 import { Server } from 'socket.io';
 import {
   saveMessage, getHistory, markMessagesAsRead,
@@ -147,6 +31,7 @@ const removeUserSocket = (socketId) => {
 
 const getOnlineUsernames = () => Array.from(userSockets.keys());
 
+// این خط در فایل شما حذف شده بود که باعث ارور سرور میشد
 export const initSocketService = (server, corsOptions) => {
   const io = new Server(server, { cors: corsOptions });
 
@@ -162,27 +47,36 @@ export const initSocketService = (server, corsOptions) => {
   };
 
   io.on('connection', (socket) => {
-    socket.on('login', ({ username }) => {
+    
+    // ۱. هندلر login
+    socket.on('login', async ({ username }) => {
       if (!username) return;
       addUserSocket(username, socket.id);
 
-      socket.emit('recentChats', getRecentChats(username));
+      const recentChats = await getRecentChats(username);
+      socket.emit('recentChats', recentChats);
       io.emit('onlineUsers', getOnlineUsernames());
     });
 
-    socket.on('getHistory', ({ user1, user2 }) => {
-      const history = getHistory(user1, user2);
+    // ۲. هندلر getHistory
+    socket.on('getHistory', async ({ user1, user2 }) => {
+      const history = await getHistory(user1, user2);
       socket.emit('history', history);
 
-      const hasUnread = markMessagesAsRead(user2, user1);
+      const hasUnread = await markMessagesAsRead(user2, user1);
       if (hasUnread) {
         emitToUser(user2, 'message:read', { by: user1 });
-        socket.emit('recentChats', getRecentChats(user1));
-        emitToUser(user2, 'recentChats', getRecentChats(user2));
+        
+        const recentChats1 = await getRecentChats(user1);
+        const recentChats2 = await getRecentChats(user2);
+        
+        socket.emit('recentChats', recentChats1);
+        emitToUser(user2, 'recentChats', recentChats2);
       }
     });
 
-    socket.on('private', (data) => {
+    // ۳. هندلر پیام‌های private
+    socket.on('private', async (data) => {
       const from = socketToUser.get(socket.id);
       const {
         to,
@@ -200,10 +94,11 @@ export const initSocketService = (server, corsOptions) => {
         return;
       }
 
+      // اصلاح نام‌ها به fromUser و toUser برای دیتابیس LibSQL
       const payload = {
         clientId,
-        from,
-        to,
+        fromUser: from,
+        toUser: to,
         ciphertext,
         iv,
         algorithm,
@@ -217,42 +112,57 @@ export const initSocketService = (server, corsOptions) => {
         read: 0
       };
 
-      payload.id = saveMessage(payload);
+      try {
+        // افزودن await برای منتظر ماندن دیتابیس
+        payload.id = await saveMessage(payload);
 
-      socket.emit('message:ack', {
-        clientId,
-        messageId: payload.id,
-        time: payload.time,
-        status: 'sent'
-      });
-
-      const isDelivered = emitToUser(to, 'private', payload);
-
-      if (isDelivered) {
-        markMessageAsDelivered(payload.id);
-        socket.emit('message:delivered', {
-          messageId: payload.id,
+        socket.emit('message:ack', {
           clientId,
-          to
+          messageId: payload.id,
+          time: payload.time,
+          status: 'sent'
         });
-      }
 
-      emitToUser(from, 'recentChats', getRecentChats(from));
-      emitToUser(to, 'recentChats', getRecentChats(to));
+        const isDelivered = emitToUser(to, 'private', payload);
+
+        if (isDelivered) {
+          await markMessageAsDelivered(payload.id);
+          socket.emit('message:delivered', {
+            messageId: payload.id,
+            clientId,
+            to
+          });
+        }
+
+        const recentFrom = await getRecentChats(from);
+        const recentTo = await getRecentChats(to);
+
+        emitToUser(from, 'recentChats', recentFrom);
+        emitToUser(to, 'recentChats', recentTo);
+
+      } catch (error) {
+        console.error("❌ Database Error in saveMessage:", error);
+      }
     });
 
-    socket.on('messages:read', ({ chatUser }) => {
+    // ۴. هندلر خوانده شدن پیام‌ها
+    socket.on('messages:read', async ({ chatUser }) => {
       const me = socketToUser.get(socket.id);
       if (!me) return;
 
-      const hasUnread = markMessagesAsRead(chatUser, me);
+      const hasUnread = await markMessagesAsRead(chatUser, me);
       if (hasUnread) {
         emitToUser(chatUser, 'message:read', { by: me });
-        socket.emit('recentChats', getRecentChats(me));
-        emitToUser(chatUser, 'recentChats', getRecentChats(chatUser));
+        
+        const recentChatsMe = await getRecentChats(me);
+        const recentChatsUser = await getRecentChats(chatUser);
+        
+        socket.emit('recentChats', recentChatsMe);
+        emitToUser(chatUser, 'recentChats', recentChatsUser);
       }
     });
 
+    // ۵. هندلر قطع اتصال
     socket.on('disconnect', () => {
       removeUserSocket(socket.id);
       io.emit('onlineUsers', getOnlineUsernames());
