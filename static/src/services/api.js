@@ -1,5 +1,5 @@
 export const fetchMe = async () => {
-  const res = await fetch("auth/api/me", {
+  const res = await fetch("/api/auth/me", {
     method: "GET",
     credentials: "include"
   });
@@ -13,7 +13,7 @@ export const fetchMe = async () => {
 };
 
 export const loginApi = async (username, password) => {
-  const res = await fetch("auth/api/login", {
+  const res = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -24,7 +24,7 @@ export const loginApi = async (username, password) => {
 };
 
 export const registerApi = async (username, password) => {
-  const res = await fetch("auth/api/register", {
+  const res = await fetch("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -36,7 +36,7 @@ export const registerApi = async (username, password) => {
 };
 
 export const logoutApi = async () => {
-  await fetch("auth/api/logout", {
+  await fetch("/api/auth/logout", {
     method: "POST",
     credentials: "include"
   });
