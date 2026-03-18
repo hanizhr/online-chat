@@ -90,33 +90,8 @@ const ChatArea = ({ selectedUser, onBack }) => {
   const { user } = useContext(AuthContext);
   const socket = useContext(SocketContext);
   const [messages, setMessages] = useState([]);
-const goBack = () => {
-    console.log("go back function executed");
-    onBack()
-  };
 
-  useEffect(() => {
-    // اضافه کردن state به history
-    window.history.pushState(null, "", window.location.href);
-
-    const handlePopState = () => {
-      goBack();
-
-      // جلوگیری از رفتن به صفحه قبلی
-      window.history.pushState(null, "", window.location.href);
-    };
-
-    window.addEventListener("popstate", handlePopState);
-    window.addEventListener("keydown",(e)=>{
-      if (e.key === "Backspace"){
-        e.preventDefault()
-        onBack()
-      }
-    })
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, []);
+  // وقتی مخاطب عوض می‌شود، تاریخچه را از سرور می‌گیریم
   useEffect(() => {
     if (selectedUser && socket) {
       setMessages([]);
@@ -127,50 +102,55 @@ const goBack = () => {
   useEffect(() => {
     if (!socket) return;
 
- const normalizeDecryptedMessage = async (msg) => {
-  try {
-    // گرفتن متن پیام چه رمزنگاری شده باشد چه معمولی
-    const text = await decryptMessage(msg);
+    // 🔴 آپدیت شده: پشتیبانی از تمام فیلدهای جدید و قدیمی دیتابیس
+    const normalizeDecryptedMessage = async (msg) => {
+      try {
+        const text = await decryptMessage(msg);
 
-    // هماهنگ‌سازی نام فرستنده با ساختار بک‌اند و فرانت‌اند
-    const from = msg.from || msg.from_user || msg.fromUser;
-    
-    // هماهنگ‌سازی نام گیرنده با ساختار بک‌اند و فرانت‌اند
-    const to = msg.to || msg.to_user || msg.toUser;
+        // استخراج فرستنده و گیرنده
+        const from = msg.fromUser || msg.from_user || msg.from;
+        const to = msg.toUser || msg.to_user || msg.to;
 
-    // هماهنگ‌سازی زمان پیام
-    const timestamp = msg.timestamp
-      ? new Date(msg.timestamp)
-      : msg.createdAt
-      ? new Date(msg.createdAt)
-      : msg.time
-      ? new Date(msg.time)
-      : new Date();
+        // استخراج وضعیت پیام
+        const status = msg.status || 
+          (msg.isRead || msg.read ? "read" : msg.isDelivered || msg.delivered ? "delivered" : "sent");
 
-    // هماهنگ‌سازی وضعیت پیام (تیک‌ها)
-    const status = msg.status || 
-      (msg.isRead ? "read" : msg.isDelivered ? "delivered" : "sent") || 
-      (msg.read ? "read" : msg.delivered ? "delivered" : "sent");
+        // استخراج زمان پیام
+        const timestamp = msg.createdAt 
+          ? new Date(msg.createdAt) 
+          : msg.time 
+          ? new Date(msg.time) 
+          : new Date();
 
-    return {
-      id: msg.id,
-      clientId: msg.clientId || msg.client_id || msg.id?.toString(),
-      from,
-      to,
-      text: text || msg.content || "", // پشتیبانی از content دیتابیس
-      timestamp,
-      status,
-      ciphertext: msg.ciphertext,
-      iv: msg.iv,
-      algorithm: msg.algorithm,
-      keyId: msg.keyId,
-      encryptedSessionKey: msg.encryptedSessionKey,
+        return {
+          id: msg.id || msg._id,
+          clientId: msg.clientId || msg.client_id || msg.id?.toString(),
+          from,
+          to,
+          text: text || msg.content || "", // در صورتی که رمزنگاری اعمال نشده باشد از content استفاده میکند
+          timestamp,
+          status,
+          ciphertext: msg.ciphertext,
+          iv: msg.iv,
+          algorithm: msg.algorithm,
+          keyId: msg.keyId,
+          encryptedSessionKey: msg.encryptedSessionKey,
+          encryptionVersion: msg.encryptionVersion || msg.version || 1
+        };
+      } catch (err) {
+        console.error("decrypt/normalize failed:", err);
+        // در صورت خطا، حداقل یک ساختار fallback برمی‌گردانیم
+        return {
+          id: msg.id || msg._id,
+          clientId: msg.clientId || msg.client_id || msg.id?.toString(),
+          from: msg.fromUser || msg.from_user || msg.from,
+          to: msg.toUser || msg.to_user || msg.to,
+          text: "[خطا در رمزگشایی]",
+          timestamp: msg.createdAt ? new Date(msg.createdAt) : msg.time ? new Date(msg.time) : new Date(),
+          status: "failed"
+        };
+      }
     };
-  } catch (e) {
-    console.error("خطا در نرمال‌سازی یا رمزگشایی پیام:", e);
-    return null;
-  }
-};
 
     const handleHistory = async (historyMessages) => {
       const decrypted = await Promise.all(
@@ -179,13 +159,19 @@ const goBack = () => {
       setMessages(decrypted);
     };
 
+    // 🔴 آپدیت شده: تشخیص گیرنده و فرستنده با ساختار جدید
     const handlePrivateMsg = async (msg) => {
-      if (msg.from === selectedUser || msg.to === selectedUser) {
+      const sender = msg.fromUser || msg.from_user || msg.from;
+      const receiver = msg.toUser || msg.to_user || msg.to;
+
+      // فقط پیام‌های مربوط به چت انتخاب‌شده
+      if (sender === selectedUser || receiver === selectedUser) {
         const normalized = await normalizeDecryptedMessage(msg);
         setMessages((prev) => [...prev, normalized]);
 
-        if (msg.to === user.username) {
-          socket.emit("messages:read", { chatUser: msg.from });
+        // اگر پیام برای من است، تیک خوانده شدن را بفرست
+        if (receiver === user.username) {
+          socket.emit("messages:read", { chatUser: sender });
         }
       }
     };
@@ -196,8 +182,7 @@ const goBack = () => {
           if (m.clientId === data.clientId) {
             return {
               ...m,
-              status,
-              ...(data.messageId ? { id: data.messageId } : {})
+              status
             };
           }
           return m;
@@ -221,13 +206,13 @@ const goBack = () => {
   }, [socket, selectedUser, user.username]);
 
   const handleSend = async (text) => {
-    console.log("شروع ارسال");
-    const clientId = Date.now().toString();
+    if (!socket || !selectedUser) return;
 
+    const clientId = crypto.randomUUID();
     const newMsg = {
-      clientId,
       id: clientId,
-      from_user: user.username,
+      clientId,
+      from: user.username,
       to: selectedUser,
       text,
       timestamp: new Date(),
@@ -240,14 +225,9 @@ const goBack = () => {
       const encryptedPayload = await encryptMessage(text);
 
       socket.emit("private", {
+        ...encryptedPayload,
         to: selectedUser,
-        clientId,
-        ciphertext: encryptedPayload.ciphertext,
-        iv: encryptedPayload.iv,
-        algorithm: encryptedPayload.algorithm,
-        keyId: encryptedPayload.keyId,
-        encryptedSessionKey: encryptedPayload.encryptedSessionKey,
-        version: encryptedPayload.version
+        clientId
       });
 
       console.log("رفت سمت سوکت با clientId:", clientId);
@@ -265,34 +245,29 @@ const goBack = () => {
 
   if (!selectedUser) {
     return (
-      <div className=" hidden md:flex flex-1 items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/80 h-screen">
-        <div className="flex flex-col items-center justify-center bg-white/5 backdrop-blur-2xl p-10 rounded-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] text-center max-w-sm mx-4">
-          <div className="text-6xl mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">💬</div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-3 tracking-wide">به Bitgram خوش آمدید</h2>
-          <p className="text-slate-400 text-sm leading-relaxed">
-            برای شروع گفتگو، یک کاربر را از لیست انتخاب کنید یا نام او را جستجو نمایید.
-          </p>
-        </div>
+      <div className="flex-1 flex flex-col items-center justify-center text-gray-500">
+        <p>یک مخاطب را از لیست سمت چپ انتخاب کنید.</p>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950/80 h-screen relative overflow-hidden">
-      <div className="flex items-center px-4 py-3 md:px-6 md:py-4 bg-slate-900/60 backdrop-blur-xl border-b border-white/5 z-10 shadow-sm">
+    <div className="flex-1 flex flex-col">
+      {/* هدر موبایل برای برگشت */}
+      <div className="md:hidden flex items-center p-3 border-b border-gray-700">
         <button
-          className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xl me-3 transition-colors"
           onClick={onBack}
+          className="mr-2 text-gray-300 hover:text-white"
         >
-          🔙
+          ←
         </button>
-        <div className="flex flex-col">
-          <span className="text-xs text-slate-400">گفتگو با</span>
-          <strong className="text-blue-100 font-bold text-lg tracking-wide">{selectedUser}</strong>
-        </div>
+        <div className="font-semibold text-white">{selectedUser}</div>
       </div>
 
+      {/* لیست پیام‌ها */}
       <MessageList messages={messages} myUsername={user.username} />
+
+      {/* ورودی پیام */}
       <MessageInput onSend={handleSend} />
     </div>
   );

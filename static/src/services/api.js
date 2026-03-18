@@ -1,3 +1,4 @@
+
 export const fetchMe = async () => {
   const res = await fetch("/api/auth/me", {
     method: "GET",
