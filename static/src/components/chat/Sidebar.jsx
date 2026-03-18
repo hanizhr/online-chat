@@ -91,7 +91,7 @@ const Sidebar = ({
           </div>
         ) : (
           displayList.map((u, index) => {
-            const uName = u?.username || u?.chat_with || (typeof u === "string" ? u : null);
+            const uName = u?.username || u?.contact || (typeof u === "string" ? u : null);
             if (!uName) return null;
             const uniqueKey = `${uName}-${index}`;
             // console.log(u)

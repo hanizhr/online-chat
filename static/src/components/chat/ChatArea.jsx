@@ -90,7 +90,33 @@ const ChatArea = ({ selectedUser, onBack }) => {
   const { user } = useContext(AuthContext);
   const socket = useContext(SocketContext);
   const [messages, setMessages] = useState([]);
+const goBack = () => {
+    console.log("go back function executed");
+    onBack()
+  };
 
+  useEffect(() => {
+    // اضافه کردن state به history
+    window.history.pushState(null, "", window.location.href);
+
+    const handlePopState = () => {
+      goBack();
+
+      // جلوگیری از رفتن به صفحه قبلی
+      window.history.pushState(null, "", window.location.href);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    window.addEventListener("keydown",(e)=>{
+      if (e.key === "Backspace"){
+        e.preventDefault()
+        onBack()
+      }
+    })
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
   useEffect(() => {
     if (selectedUser && socket) {
       setMessages([]);
@@ -101,46 +127,50 @@ const ChatArea = ({ selectedUser, onBack }) => {
   useEffect(() => {
     if (!socket) return;
 
-    const normalizeDecryptedMessage = async (msg) => {
-      try {
-        const text = await decryptMessage(msg);
+ const normalizeDecryptedMessage = async (msg) => {
+  try {
+    // گرفتن متن پیام چه رمزنگاری شده باشد چه معمولی
+    const text = await decryptMessage(msg);
 
-        return {
-          id: msg.id,
-          clientId: msg.clientId || msg.client_id || msg.id?.toString(),
-          from: msg.from || msg.from_user,
-          to: msg.to || msg.to_user,
-          text,
-          timestamp: msg.time ? new Date(msg.time) : new Date(),
-          status: msg.read ? "read" : msg.delivered ? "delivered" : "sent",
+    // هماهنگ‌سازی نام فرستنده با ساختار بک‌اند و فرانت‌اند
+    const from = msg.from || msg.from_user || msg.fromUser;
+    
+    // هماهنگ‌سازی نام گیرنده با ساختار بک‌اند و فرانت‌اند
+    const to = msg.to || msg.to_user || msg.toUser;
 
-          ciphertext: msg.ciphertext,
-          iv: msg.iv,
-          algorithm: msg.algorithm,
-          keyId: msg.keyId,
-          encryptedSessionKey: msg.encryptedSessionKey,
-          version: msg.version
-        };
-      } catch (err) {
-        console.error("decrypt failed:", err);
-        return {
-          id: msg.id,
-          clientId: msg.clientId || msg.client_id || msg.id?.toString(),
-          from: msg.from || msg.from_user,
-          to: msg.to || msg.to_user,
-          text: "[پیام رمزگشایی نشد]",
-          timestamp: msg.time ? new Date(msg.time) : new Date(),
-          status: msg.read ? "read" : msg.delivered ? "delivered" : "sent",
+    // هماهنگ‌سازی زمان پیام
+    const timestamp = msg.timestamp
+      ? new Date(msg.timestamp)
+      : msg.createdAt
+      ? new Date(msg.createdAt)
+      : msg.time
+      ? new Date(msg.time)
+      : new Date();
 
-          ciphertext: msg.ciphertext,
-          iv: msg.iv,
-          algorithm: msg.algorithm,
-          keyId: msg.keyId,
-          encryptedSessionKey: msg.encryptedSessionKey,
-          version: msg.version
-        };
-      }
+    // هماهنگ‌سازی وضعیت پیام (تیک‌ها)
+    const status = msg.status || 
+      (msg.isRead ? "read" : msg.isDelivered ? "delivered" : "sent") || 
+      (msg.read ? "read" : msg.delivered ? "delivered" : "sent");
+
+    return {
+      id: msg.id,
+      clientId: msg.clientId || msg.client_id || msg.id?.toString(),
+      from,
+      to,
+      text: text || msg.content || "", // پشتیبانی از content دیتابیس
+      timestamp,
+      status,
+      ciphertext: msg.ciphertext,
+      iv: msg.iv,
+      algorithm: msg.algorithm,
+      keyId: msg.keyId,
+      encryptedSessionKey: msg.encryptedSessionKey,
     };
+  } catch (e) {
+    console.error("خطا در نرمال‌سازی یا رمزگشایی پیام:", e);
+    return null;
+  }
+};
 
     const handleHistory = async (historyMessages) => {
       const decrypted = await Promise.all(
@@ -235,7 +265,7 @@ const ChatArea = ({ selectedUser, onBack }) => {
 
   if (!selectedUser) {
     return (
-      <div className=" hidden md:flex md:flex-1 items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/80 h-screen">
+      <div className=" hidden md:flex flex-1 items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/80 h-screen">
         <div className="flex flex-col items-center justify-center bg-white/5 backdrop-blur-2xl p-10 rounded-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] text-center max-w-sm mx-4">
           <div className="text-6xl mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">💬</div>
           <h2 className="text-2xl font-bold text-slate-100 mb-3 tracking-wide">به Bitgram خوش آمدید</h2>

@@ -1,9 +1,16 @@
 import React from "react";
 
 const UserItem = ({ user, isActive = false, onClick, isOnline = false }) => {
-  const username = user?.chat_with || (typeof user === "string" ? user : "کاربر نامشخص");
-  const subtitle = user?.subtitle || "";
-  const avatarLetter = username ? username.charAt(0).toUpperCase() : "?";
+    const username = 
+    user?.contact || 
+    user?.username || 
+    user?.to ||
+    (typeof user === "string" ? user : "کاربر نامشخص");
+
+  // برای لیست چت‌ها، متن آخرین پیام را به عنوان زیرنویس نشان می‌دهیم
+  const subtitle = user?.lastMessage || user?.subtitle || "";
+  
+  const avatarLetter = username !== "کاربر نامشخص" ? username.charAt(0).toUpperCase() : "?";
 
   return (
     <div

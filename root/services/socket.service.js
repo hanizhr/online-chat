@@ -53,9 +53,17 @@ export const initSocketService = (server, corsOptions) => {
       if (!username) return;
       addUserSocket(username, socket.id);
 
-      const recentChats = await getRecentChats(username);
-      socket.emit('recentChats', recentChats);
-      io.emit('onlineUsers', getOnlineUsernames());
+      try {
+        // ✅ حالا اینجا از await استفاده می‌کنیم تا اول اطلاعات از دیتابیس بیاید
+        const chats = await getRecentChats(username); 
+        
+        // ✅ بعد اطلاعات را به فرانت‌اند می‌فرستیم
+        socket.emit('recentChats', chats);
+        
+        io.emit('onlineUsers', getOnlineUsernames());
+      } catch (error) {
+        console.error("Error getting recent chats:", error);
+      }
     });
 
     // ۲. هندلر getHistory
