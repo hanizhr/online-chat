@@ -257,7 +257,7 @@ const ChatArea = ({ selectedUser, onBack }) => {
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-linear-to-br from-slate-950 via-slate-900 to-blue-950/80 h-screen">
+    <div className="flex-1 flex flex-col bg-linear-to-br from-slate-950 via-slate-900 to-blue-950/80 h-dvh">
       <div dir="ltr" className="flex items-center justify-between px-4 py-3 md:px-6 md:py-4 bg-slate-950/15 sticky top-0 backdrop-blur-xl border-b border-whit">
         
         <div className="flex flex-col">
