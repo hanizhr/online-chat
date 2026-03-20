@@ -38,7 +38,7 @@ const MessageInput = ({ onSend }) => {
 
   return (
     <form 
-      className="flex flex-row-reverse items-end gap-3 p-3 md:p-4 bg-slate-900/50 backdrop-blur-xl border-t border-white/5" 
+      className=" sticky bottom-0 flex flex-row-reverse items-end gap-3 p-3 md:p-4 bg-slate-900/50 backdrop-blur-xl border-t border-white/5" 
       onSubmit={handleSend}
     >
       <textarea 
@@ -51,13 +51,29 @@ const MessageInput = ({ onSend }) => {
         className="flex-1 bg-black/20 text-slate-100 placeholder-slate-400 px-5 py-3 rounded-2xl border border-white/5 focus:outline-none focus:border-blue-500/40 focus:bg-black/30 transition-all duration-300 resize-none overflow-y-auto"
         style={{ minHeight: "50px" }}
       />
-      <button 
-        type="submit" 
-        disabled={!text.trim()}
-        className="flex items-center justify-center h-[50px] bg-blue-600/80 hover:bg-blue-500 text-white px-5 rounded-2xl backdrop-blur-md border border-blue-400/20 shadow-[0_0_15px_rgba(37,99,235,0.2)] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
-      >
-        <span className="ms-2">➤</span>
-      </button>
+<button 
+  type="submit" 
+  disabled={!text.trim()}
+  // تغییرات: جایگزینی px-3 با w-12.5 برای ساختن دایره کامل
+  className="flex items-center justify-center w-[50px] h-[50px] bg-blue-600/80 hover:bg-blue-500 text-white rounded-full backdrop-blur-md border border-blue-400/20 shadow-[0_0_15px_rgba(37,99,235,0.2)] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+>
+  <svg 
+    xmlns="http://www.w3.org/2000/svg" 
+    fill="none" 
+    viewBox="0 0 24 24" 
+    strokeWidth={1.5} 
+    stroke="currentColor" 
+    // تغییرات: اضافه کردن کمی جابجایی (translate) برای اصلاح خطای دید بعد از چرخش
+    className="w-6 h-6 text-white -rotate-45 -translate-y-0.5 translate-x-0.5"
+  >
+    <path 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" 
+    />
+  </svg>
+</button>
+
     </form>
   );
 };

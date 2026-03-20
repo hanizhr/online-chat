@@ -90,7 +90,6 @@ const ChatArea = ({ selectedUser, onBack }) => {
   const { user } = useContext(AuthContext);
   const socket = useContext(SocketContext);
   const [messages, setMessages] = useState([]);
-
   // وقتی مخاطب عوض می‌شود، تاریخچه را از سرور می‌گیریم
   useEffect(() => {
     if (selectedUser && socket) {
@@ -245,7 +244,7 @@ const ChatArea = ({ selectedUser, onBack }) => {
 
   if (!selectedUser) {
     return (
-      <div className=" hidden md:flex flex-1 items-center justify-center bg-gradient-to-br from-slate-950 to-blue-950/8">
+      <div className=" hidden md:flex flex-1 items-center justify-center bg-linear-to-br from-slate-950 to-blue-950/8">
         <div className="flex flex-col items-center justify-center bg-white/5 backdrop-blur-2xl p-10 rounded-3xl border" >
           <div className="text-6xl mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">💬</div>
           <h2 className="text-2xl font-bold text-slate-100 mb-3 tracking-wide">به Bitgram خوش آمدید</h2>
@@ -258,8 +257,8 @@ const ChatArea = ({ selectedUser, onBack }) => {
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950/80 h-screen sticky">
-      <div dir="ltr" className="flex items-center justify-between px-4 py-3 md:px-6 md:py-4 bg-slate-900/60 backdrop-blur-xl border-b border-whit">
+    <div className="flex-1 flex flex-col bg-linear-to-br from-slate-950 via-slate-900 to-blue-950/80 h-screen">
+      <div dir="ltr" className="flex items-center justify-between px-4 py-3 md:px-6 md:py-4 bg-slate-950/15 sticky top-0 backdrop-blur-xl border-b border-whit">
         
         <div className="flex flex-col">
           

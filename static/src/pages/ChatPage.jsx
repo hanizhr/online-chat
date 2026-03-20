@@ -9,6 +9,11 @@ const ChatPage = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [recentChats, setRecentChats] = useState([]);
+  useEffect(() => {
+    if (!selectedUser && socket) {
+      socket.emit("getRecentChats"); // یا هر اسمی که در سمت سرور گذاشتید
+    }
+  }, [selectedUser, socket]);
 
   useEffect(() => {
     if (!socket) return;

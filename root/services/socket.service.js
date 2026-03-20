@@ -82,7 +82,18 @@ export const initSocketService = (server, corsOptions) => {
         emitToUser(user2, 'recentChats', recentChats2);
       }
     });
+    // برای getrecentchat 
+    socket.on('getRecentChats', async () => {
+      const username = socketToUser.get(socket.id);
+      if (!username) return;
 
+      try {
+        const chats = await getRecentChats(username);
+        socket.emit('recentChats', chats);
+      } catch (error) {
+        console.error("Error manual fetching recent chats:", error);
+      }
+    });
     // ۳. هندلر پیام‌های private
     socket.on('private', async (data) => {
       const from = socketToUser.get(socket.id);
@@ -101,6 +112,7 @@ export const initSocketService = (server, corsOptions) => {
         console.log('invalid encrypted private payload');
         return;
       }
+      
 
       // اصلاح نام‌ها به fromUser و toUser برای دیتابیس LibSQL
       const payload = {

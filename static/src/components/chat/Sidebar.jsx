@@ -41,7 +41,7 @@ const Sidebar = ({
 
   const safeRecentChats = Array.isArray(recentChats) ? recentChats : [];
   const safeOnlineUsers = Array.isArray(onlineUsers) ? onlineUsers : [];
-
+  console.log("chats : ",safeRecentChats)
   const displayList = searchQuery ? searchResults : safeRecentChats;
   const isSearchMode = searchQuery.length > 0;
 
