@@ -46,7 +46,7 @@ const Sidebar = ({
   const isSearchMode = searchQuery.length > 0;
 
   return (
-    <div className={`w-full md:w-80 h-screen flex-col bg-slate-900/85 backdrop-blur-2xl border-e border-white/10 shrink-0 ${selectedUser ? "hidden md:flex" : "flex"}`}>
+    <div className={`w-full md:w-80 h-full flex-col bg-slate-900/85 backdrop-blur-2xl border-e border-white/10 shrink-0 ${selectedUser ? "hidden md:flex" : "flex"}`}>
       
       {/* هدر سایدبار */}
       <div className="flex items-center justify-between p-5 border-b border-white/5 bg-white/5">
