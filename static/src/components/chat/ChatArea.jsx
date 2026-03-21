@@ -204,16 +204,63 @@ const ChatArea = ({ selectedUser, onBack }) => {
     };
   }, [socket, selectedUser, user.username]);
 
-  const handleSend = async (text) => {
+  // const handleSend = async (text) => {
+  //   if (!socket || !selectedUser) return;
+
+  //   const clientId = crypto.randomUUID();
+  //   const newMsg = {
+  //     id: clientId,
+  //     clientId,
+  //     from: user.username,
+  //     to: selectedUser,
+  //     text,
+  //     timestamp: new Date(),
+  //     status: "sending"
+  //   };
+
+  //   setMessages((prev) => [...prev, newMsg]);
+
+  //   try {
+  //     const encryptedPayload = await encryptMessage(text);
+
+  //     socket.emit("private", {
+  //       ...encryptedPayload,
+  //       to: selectedUser,
+  //       clientId
+  //     });
+
+  //     console.log("رفت سمت سوکت با clientId:", clientId);
+  //   } catch (err) {
+  //     console.error("encrypt/send failed:", err);
+  //     setMessages((prev) =>
+  //       prev.map((m) =>
+  //         m.clientId === clientId
+  //           ? { ...m, status: "failed", text: "[ارسال ناموفق]" }
+  //           : m
+  //       )
+  //     );
+  //   }
+  // };
+
+    const handleSend = async (messageData) => {
     if (!socket || !selectedUser) return;
 
+    // استخراج اطلاعات پیام (پشتیبانی از آبجکت جدید و همچنین رشته‌های متنی قدیمی در صورت نیاز)
+    const content = typeof messageData === 'object' ? messageData.content : messageData;
+    const messageType = typeof messageData === 'object' ? messageData.messageType : "text";
+    const mediaUrl = typeof messageData === 'object' ? messageData.mediaUrl : null;
+
     const clientId = crypto.randomUUID();
+    
+    // آپدیت State محلی برای نمایش فوری در صفحه
     const newMsg = {
       id: clientId,
       clientId,
       from: user.username,
       to: selectedUser,
-      text,
+      text: content, // برای عکس، نام فایل در اینجا قرار می‌گیرد
+      messageType,   // "text" یا "image"
+      mediaUrl,      // لینک فایل رمزنگاری شده در سرور (اگر عکس باشد)
       timestamp: new Date(),
       status: "sending"
     };
@@ -221,15 +268,19 @@ const ChatArea = ({ selectedUser, onBack }) => {
     setMessages((prev) => [...prev, newMsg]);
 
     try {
-      const encryptedPayload = await encryptMessage(text);
+      // رمزنگاری محتوای متنی (یا نام فایل)
+      const encryptedPayload = await encryptMessage(content);
 
+      // ارسال داده‌ها به سوکت
       socket.emit("private", {
         ...encryptedPayload,
         to: selectedUser,
-        clientId
+        clientId,
+        messageType, // ارسال نوع پیام به بک‌اند
+        mediaUrl     // ارسال لینک فایل به بک‌اند
       });
 
-      console.log("رفت سمت سوکت با clientId:", clientId);
+      console.log("رفت سمت سوکت با clientId:", clientId, "و نوع:", messageType);
     } catch (err) {
       console.error("encrypt/send failed:", err);
       setMessages((prev) =>
