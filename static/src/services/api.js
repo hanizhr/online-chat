@@ -1,6 +1,6 @@
 
 export const fetchMe = async () => {
-  const res = await fetch("/me", {
+  const res = await fetch("/api/auth/me", {
     method: "GET",
     credentials: "include"
   });
@@ -14,7 +14,7 @@ export const fetchMe = async () => {
 };
 
 export const loginApi = async (username, password) => {
-  const res = await fetch("/login", {
+  const res = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -25,7 +25,7 @@ export const loginApi = async (username, password) => {
 };
 
 export const registerApi = async (username, password) => {
-  const res = await fetch("/register", {
+  const res = await fetch("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -37,14 +37,14 @@ export const registerApi = async (username, password) => {
 };
 
 export const logoutApi = async () => {
-  await fetch("/logout", {
+  await fetch("/api/auth/logout", {
     method: "POST",
     credentials: "include"
   });
 };
 
 export const searchUsersApi = async (query) => {
-  const res = await fetch(`/search?q=${query}`, {
+  const res = await fetch(`auth/api/search?q=${query}`, {
     method: "GET",
     // اضافه کردن این خط بسیار حیاتی است، وگرنه میدلور requireAuth در بک‌اند اجازه جستجو نمی‌دهد
     credentials: "include" 
@@ -52,3 +52,4 @@ export const searchUsersApi = async (query) => {
   if (!res.ok) throw new Error("خطا در جستجو");
   return res.json();
 };
+
