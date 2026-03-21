@@ -95,75 +95,139 @@ export const initSocketService = (server, corsOptions) => {
       }
     });
     // ۳. هندلر پیام‌های private
-    socket.on('private', async (data) => {
-      const from = socketToUser.get(socket.id);
-      const {
-        to,
-        clientId = Date.now().toString(),
-        ciphertext,
-        iv,
-        algorithm = 'AES-GCM',
-        keyId = null,
-        encryptedSessionKey = null,
-        version = 1
-      } = data;
+    // socket.on('private', async (data) => {
+    //   const from = socketToUser.get(socket.id);
+    //   const {
+    //     to,
+    //     clientId = Date.now().toString(),
+    //     ciphertext,
+    //     iv,
+    //     algorithm = 'AES-GCM',
+    //     keyId = null,
+    //     encryptedSessionKey = null,
+    //     version = 1
+    //   } = data;
 
-      if (!from || !to || !ciphertext || !iv) {
-        console.log('invalid encrypted private payload');
-        return;
-      }
+    //   if (!from || !to || !ciphertext || !iv) {
+    //     console.log('invalid encrypted private payload');
+    //     return;
+    //   }
       
 
-      // اصلاح نام‌ها به fromUser و toUser برای دیتابیس LibSQL
-      const payload = {
-        clientId,
-        fromUser: from,
-        toUser: to,
-        ciphertext,
-        iv,
-        algorithm,
-        keyId,
-        encryptedSessionKey,
-        version,
-        file: null,
-        fileOriginal: null,
-        time: new Date().toISOString(),
-        delivered: 0,
-        read: 0
-      };
+    //   // اصلاح نام‌ها به fromUser و toUser برای دیتابیس LibSQL
+    //   const payload = {
+    //     clientId,
+    //     fromUser: from,
+    //     toUser: to,
+    //     ciphertext,
+    //     iv,
+    //     algorithm,
+    //     keyId,
+    //     encryptedSessionKey,
+    //     version,
+    //     file: null,
+    //     fileOriginal: null,
+    //     time: new Date().toISOString(),
+    //     delivered: 0,
+    //     read: 0
+    //   };
 
-      try {
-        // افزودن await برای منتظر ماندن دیتابیس
-        payload.id = await saveMessage(payload);
+    //   try {
+    //     // افزودن await برای منتظر ماندن دیتابیس
+    //     payload.id = await saveMessage(payload);
 
-        socket.emit('message:ack', {
-          clientId,
-          messageId: payload.id,
-          time: payload.time,
-          status: 'sent'
-        });
+    //     socket.emit('message:ack', {
+    //       clientId,
+    //       messageId: payload.id,
+    //       time: payload.time,
+    //       status: 'sent'
+    //     });
 
-        const isDelivered = emitToUser(to, 'private', payload);
+    //     const isDelivered = emitToUser(to, 'private', payload);
 
-        if (isDelivered) {
-          await markMessageAsDelivered(payload.id);
-          socket.emit('message:delivered', {
-            messageId: payload.id,
-            clientId,
-            to
-          });
-        }
+    //     if (isDelivered) {
+    //       await markMessageAsDelivered(payload.id);
+    //       socket.emit('message:delivered', {
+    //         messageId: payload.id,
+    //         clientId,
+    //         to
+    //       });
+    //     }
 
-        const recentFrom = await getRecentChats(from);
-        const recentTo = await getRecentChats(to);
+    //     const recentFrom = await getRecentChats(from);
+    //     const recentTo = await getRecentChats(to);
 
-        emitToUser(from, 'recentChats', recentFrom);
-        emitToUser(to, 'recentChats', recentTo);
+    //     emitToUser(from, 'recentChats', recentFrom);
+    //     emitToUser(to, 'recentChats', recentTo);
 
-      } catch (error) {
-        console.error("❌ Database Error in saveMessage:", error);
-      }
-    });
+    //   } catch (error) {
+    //     console.error("❌ Database Error in saveMessage:", error);
+    //   }
+    // });
+    socket.on('private', async (data) => {
+  const from = socketToUser.get(socket.id);
+  const {
+    to,
+    clientId = Date.now().toString(),
+    // ── محتوای پیام ──
+    content = '',
+    messageType = 'text',   // ← اضافه شد
+    mediaUrl = '',          // ← اضافه شد
+    // ── رمزنگاری ──
+    ciphertext = null,
+    iv = null,
+    algorithm = 'AES-GCM',
+    keyId = null,
+    encryptedSessionKey = null,
+    version = 1,
+  } = data;
+
+  if (!from || !to) {
+    console.log('invalid private payload');
+    return;
+  }
+
+  const payload = {
+    clientId,
+    fromUser: from,
+    toUser: to,
+    content,
+    messageType,            // ← اضافه شد
+    mediaUrl,               // ← اضافه شد
+    ciphertext,
+    iv,
+    algorithm,
+    keyId,
+    encryptedSessionKey,
+    encryptionVersion: version,
+    isRead: 0,
+    isDelivered: 0,
+    createdAt: new Date().toISOString(),
+  };
+
+  // ذخیره در DB
+  const id = await saveMessage(payload);
+  payload.id = id;
+
+  // ack به فرستنده
+  socket.emit('message:ack', {
+    clientId,
+    messageId: id,
+    time: payload.createdAt,
+    status: 'sent',
+  });
+
+  // ارسال به گیرنده
+  const delivered = emitToUser(to, 'private', payload);
+  if (delivered) {
+    await markMessageAsDelivered(id);
+    socket.emit('message:delivered', { messageId: id, clientId, to });
+  }
+
+  // آپدیت recentChats هر دو طرف
+  emitToUser(from, 'recentChats', await getRecentChats(from));
+  emitToUser(to, 'recentChats', await getRecentChats(to));
+});
 
     // ۴. هندلر خوانده شدن پیام‌ها
     socket.on('messages:read', async ({ chatUser }) => {

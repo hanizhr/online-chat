@@ -1,86 +1,3 @@
-// import React, { useState, useRef } from "react";
-
-// const MessageInput = ({ onSend }) => {
-//   const [text, setText] = useState("");
-//   const textareaRef = useRef(null);
-
-//   const handleSend = (e) => {
-//     if (e) e.preventDefault();
-    
-//     if (text.trim()) {
-//       onSend(text.trim());
-//       setText("");
-      
-//       if (textareaRef.current) {
-//         textareaRef.current.style.height = "auto";
-//       }
-//     }
-//   };
-
-//   const handleKeyDown = (e) => {
-//     // 🔴 اضافه شدن این خط برای جلوگیری از خروج از صفحه هنگام زدن Backspace
-//     e.stopPropagation();
-
-//     if (e.key === "Enter" && e.shiftKey) {
-//       e.preventDefault();
-//       handleSend();
-//     }
-//   };
-
-//   const handleChange = (e) => {
-//     setText(e.target.value);
-    
-//     if (textareaRef.current) {
-//       textareaRef.current.style.height = "auto";
-//       textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 150)}px`;
-//     }
-//   };
-
-//   return (
-//     <form 
-//       className=" sticky bottom-0 flex flex-row-reverse items-end gap-3 p-3 md:p-4 bg-slate-900/50 backdrop-blur-xl border-t border-white/5" 
-//       onSubmit={handleSend}
-//     >
-//       <textarea 
-//         ref={textareaRef}
-//         placeholder="پیام خود را بنویسید..." 
-//         value={text}
-//         onChange={handleChange}
-//         onKeyDown={handleKeyDown}
-//         rows={1}
-//         className="flex-1 bg-black/20 text-slate-100 placeholder-slate-400 px-5 py-3 rounded-2xl border border-white/5 focus:outline-none focus:border-blue-500/40 focus:bg-black/30 transition-all duration-300 resize-none overflow-y-auto"
-//         style={{ minHeight: "50px" }}
-//       />
-// <button 
-//   type="submit" 
-//   disabled={!text.trim()}
-//   // تغییرات: جایگزینی px-3 با w-12.5 برای ساختن دایره کامل
-//   className="flex items-center justify-center w-[50px] h-[50px] bg-blue-600/80 hover:bg-blue-500 text-white rounded-full backdrop-blur-md border border-blue-400/20 shadow-[0_0_15px_rgba(37,99,235,0.2)] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
-// >
-//   <svg 
-//     xmlns="http://www.w3.org/2000/svg" 
-//     fill="none" 
-//     viewBox="0 0 24 24" 
-//     strokeWidth={1.5} 
-//     stroke="currentColor" 
-//     // تغییرات: اضافه کردن کمی جابجایی (translate) برای اصلاح خطای دید بعد از چرخش
-//     className="w-6 h-6 text-white -rotate-45 -translate-y-0.5 translate-x-0.5"
-//   >
-//     <path 
-//       strokeLinecap="round" 
-//       strokeLinejoin="round" 
-//       d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" 
-//     />
-//   </svg>
-// </button>
-
-//     </form>
-//   );
-// };
-
-// export default MessageInput;
-
-
 import React, { useState, useRef } from "react";
 
 // تابع فشرده‌سازی عکس در سمت کلاینت
@@ -119,24 +36,30 @@ const MessageInput = ({ onSend }) => {
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  // ارسال پیام متنی معمولی
-  const handleSend = (e) => {
-    if (e) e.preventDefault();
+ // در فایل MessageInput.jsx
+const handleSend = (e) => {
+  if (e) e.preventDefault();
+  
+  if (text.trim()) {
+    // ارسال متن به ChatArea
+    onSend({
+      messageType: "text", // از messageType استفاده کنید تا با ChatArea ست باشد
+      content: text.trim()
+    });
     
-    if (text.trim()) {
-      // تغییر مهم: ارسال به صورت آبجکت
-      onSend({ content: text.trim(), messageType: "text" });
-      setText("");
-      
-      if (textareaRef.current) {
-        textareaRef.current.style.height = "auto";
-      }
+    setText(""); // خالی کردن باکس متن
+    
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
     }
-  };
+  }
+};
 
   const handleKeyDown = (e) => {
+    // جلوگیری از خروج از صفحه هنگام Backspace
     e.stopPropagation();
-    if (e.key === "Enter" && !e.shiftKey) { // تغییر به !e.shiftKey برای ارسال با Enter خالی
+
+    if (e.key === "Enter" && e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
@@ -151,18 +74,26 @@ const MessageInput = ({ onSend }) => {
     }
   };
 
-  // هندل کردن انتخاب و آپلود فایل
+  const handleFileButtonClick = () => {
+    if (!isUploading && fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
   const handleFileChange = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
 
+    setIsUploading(true);
+
     try {
-      setIsUploading(true);
       let base64Data = "";
 
+      // اگر عکس است، فشرده‌سازی کن
       if (file.type.startsWith("image/")) {
         base64Data = await compressImage(file, 0.7, 800);
       } else {
+        // برای فایل‌های غیر عکس
         const reader = new FileReader();
         base64Data = await new Promise((resolve) => {
           reader.readAsDataURL(file);
@@ -170,7 +101,8 @@ const MessageInput = ({ onSend }) => {
         });
       }
 
-      // ارسال به سرور برای ذخیره و رمزنگاری (درخواست به endpoint ای که در server.js ساختیم)
+      // ارسال به بک‌اند برای ذخیره فایل
+      // توجه: آدرس API آپلود خود را در صورت نیاز اینجا جایگزین کنید
       const response = await fetch("http://localhost:3000/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -183,18 +115,22 @@ const MessageInput = ({ onSend }) => {
       const data = await response.json();
 
       if (data.url) {
-        // ارسال پیام حاوی فایل به عنوان یک آبجکت به کامپوننت والد
+        // ✅ ارسال ساختار دقیق و سازگار با ChatArea بعد از آپلود موفق
         onSend({ 
           content: file.name, 
-          messageType: "image", 
+          messageType: file.type.startsWith("image/") ? "image" : "file", 
           mediaUrl: data.url 
         });
+      } else {
+        alert("خطا در دریافت لینک آپلود از سرور.");
       }
+
     } catch (error) {
-      console.error("خطا در آپلود فایل:", error);
-      alert("آپلود فایل با خطا مواجه شد.");
+      console.error("Error processing or uploading file:", error);
+      alert("مشکلی در آپلود فایل پیش آمد. لطفا دوباره تلاش کنید.");
     } finally {
       setIsUploading(false);
+      // برای امکان انتخاب مجدد همان فایل
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
@@ -204,48 +140,97 @@ const MessageInput = ({ onSend }) => {
       className="sticky bottom-0 flex flex-row-reverse items-end gap-3 p-3 md:p-4 bg-slate-900/50 backdrop-blur-xl border-t border-white/5" 
       onSubmit={handleSend}
     >
+      {/* دکمه ارسال متن */}
+      <button 
+        type="submit" 
+        disabled={(!text.trim() && !isUploading)}
+        className="flex items-center justify-center w-[50px] h-[50px] bg-blue-600/80 hover:bg-blue-500 text-white rounded-full backdrop-blur-md border border-blue-400/20 shadow-[0_0_15px_rgba(37,99,235,0.2)] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+      >
+        {isUploading ? (
+          // Spinner هنگام آپلود
+          <svg
+            className="animate-spin w-6 h-6 text-white"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            ></circle>
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+            ></path>
+          </svg>
+        ) : (
+          <svg 
+            xmlns="http://www.w3.org/2000/svg" 
+            fill="none" 
+            viewBox="0 0 24 24" 
+            strokeWidth={1.5} 
+            stroke="currentColor" 
+            className="w-6 h-6 text-white -rotate-45 -translate-y-0.5 translate-x-0.5"
+          >
+            <path 
+              strokeLinecap="round" 
+              strokeLinejoin="round" 
+              d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" 
+            />
+          </svg>
+        )}
+      </button>
+
+      {/* باکس متن */}
       <textarea 
         ref={textareaRef}
-        placeholder={isUploading ? "در حال آپلود..." : "پیام خود را بنویسید..."} 
+        placeholder={isUploading ? "در حال آپلود فایل..." : "پیام خود را بنویسید..."} 
         value={text}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        disabled={isUploading}
         rows={1}
-        className="flex-1 bg-black/20 text-slate-100 placeholder-slate-400 px-5 py-3 rounded-2xl border border-white/5 focus:outline-none focus:border-blue-500/40 focus:bg-black/30 transition-all duration-300 resize-none overflow-y-auto"
+        disabled={isUploading}
+        className="flex-1 bg-black/20 text-slate-100 placeholder-slate-400 px-5 py-3 rounded-2xl border border-white/5 focus:outline-none focus:border-blue-500/40 focus:bg-black/30 transition-all duration-300 resize-none overflow-y-auto disabled:opacity-60"
         style={{ minHeight: "50px" }}
       />
-      
-      {/* دکمه ارسال */}
-      <button 
-        type="submit" 
-        disabled={!text.trim() || isUploading}
-        className="flex items-center justify-center w-[50px] h-[50px] bg-blue-600/80 hover:bg-blue-500 text-white rounded-full backdrop-blur-md border border-blue-400/20 shadow-[0_0_15px_rgba(37,99,235,0.2)] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+
+      {/* دکمه آپلود فایل/عکس */}
+      <button
+        type="button"
+        onClick={handleFileButtonClick}
+        disabled={isUploading}
+        className="flex items-center justify-center w-[44px] h-[44px] bg-slate-800/80 hover:bg-slate-700 text-slate-100 rounded-full border border-white/10 shadow-[0_0_10px_rgba(15,23,42,0.5)] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
+        title="ارسال رسانه"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-white -rotate-45 -translate-y-0.5 translate-x-0.5">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={1.5}
+          stroke="currentColor"
+          className="w-5 h-5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 16.5l4.5-4.5 4 4L21 7.5M14.25 7.5H21m0 0v6.75"
+          />
         </svg>
       </button>
 
-      {/* دکمه پیوست فایل */}
+      {/* input مخفی برای انتخاب فایل */}
       <input
-        type="file"
-        accept="image/*, video/*, audio/*, application/pdf"
         ref={fileInputRef}
-        style={{ display: "none" }}
+        type="file"
+        accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+        className="hidden"
         onChange={handleFileChange}
       />
-      <button 
-        type="button"
-        onClick={() => fileInputRef.current.click()}
-        disabled={isUploading}
-        className="flex items-center justify-center w-[50px] h-[50px] bg-slate-700/50 hover:bg-slate-600/80 text-white rounded-full backdrop-blur-md border border-white/10 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" />
-        </svg>
-      </button>
-
     </form>
   );
 };

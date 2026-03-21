@@ -102,54 +102,38 @@ const ChatArea = ({ selectedUser, onBack }) => {
     if (!socket) return;
 
     // 🔴 آپدیت شده: پشتیبانی از تمام فیلدهای جدید و قدیمی دیتابیس
-    const normalizeDecryptedMessage = async (msg) => {
-      try {
-        const text = await decryptMessage(msg);
+  // در فایل ChatArea.jsx این تابع را پیدا و اصلاح کنید:
+  const normalizeDecryptedMessage = async (msg) => {
+    try {
+      const text = await decryptMessage(msg);
+      
+      return {
+        id: msg.id || msg._id,
+        clientId: msg.clientId || msg.id?.toString(),
+        from: msg.fromUser || msg.from_user || msg.from,
+        to: msg.toUser || msg.to_user || msg.to,
+        text: text || msg.content || "",
+        timestamp: msg.createdAt ? new Date(msg.createdAt) : new Date(msg.time || Date.now()),
+        status: msg.status || "sent",
+        // 🔴 این دو خط به آبجکت نهایی می‌گویند که پیام عکس است
+        messageType: msg.messageType || "text",
+        mediaUrl: msg.mediaUrl || null
+      };
+    } catch (err) {
+      console.error("Decryption error:", err);
+      return {
+        id: msg.id || crypto.randomUUID(),
+        from: msg.fromUser || msg.from,
+        to: msg.toUser || msg.to,
+        text: "[خطا در رمزگشایی]",
+        timestamp: new Date(),
+        status: "failed",
+        messageType: msg.messageType || "text",
+        mediaUrl: msg.mediaUrl || null
+      };
+    }
+  };
 
-        // استخراج فرستنده و گیرنده
-        const from = msg.fromUser || msg.from_user || msg.from;
-        const to = msg.toUser || msg.to_user || msg.to;
-
-        // استخراج وضعیت پیام
-        const status = msg.status || 
-          (msg.isRead || msg.read ? "read" : msg.isDelivered || msg.delivered ? "delivered" : "sent");
-
-        // استخراج زمان پیام
-        const timestamp = msg.createdAt 
-          ? new Date(msg.createdAt) 
-          : msg.time 
-          ? new Date(msg.time) 
-          : new Date();
-
-        return {
-          id: msg.id || msg._id,
-          clientId: msg.clientId || msg.client_id || msg.id?.toString(),
-          from,
-          to,
-          text: text || msg.content || "", // در صورتی که رمزنگاری اعمال نشده باشد از content استفاده میکند
-          timestamp,
-          status,
-          ciphertext: msg.ciphertext,
-          iv: msg.iv,
-          algorithm: msg.algorithm,
-          keyId: msg.keyId,
-          encryptedSessionKey: msg.encryptedSessionKey,
-          encryptionVersion: msg.encryptionVersion || msg.version || 1
-        };
-      } catch (err) {
-        console.error("decrypt/normalize failed:", err);
-        // در صورت خطا، حداقل یک ساختار fallback برمی‌گردانیم
-        return {
-          id: msg.id || msg._id,
-          clientId: msg.clientId || msg.client_id || msg.id?.toString(),
-          from: msg.fromUser || msg.from_user || msg.from,
-          to: msg.toUser || msg.to_user || msg.to,
-          text: "[خطا در رمزگشایی]",
-          timestamp: msg.createdAt ? new Date(msg.createdAt) : msg.time ? new Date(msg.time) : new Date(),
-          status: "failed"
-        };
-      }
-    };
 
     const handleHistory = async (historyMessages) => {
       const decrypted = await Promise.all(
@@ -242,56 +226,57 @@ const ChatArea = ({ selectedUser, onBack }) => {
   //   }
   // };
 
-    const handleSend = async (messageData) => {
-    if (!socket || !selectedUser) return;
+  // جایگزین handleSend فعلی در ChatArea.jsx
+// در فایل ChatArea.jsx
+const handleSend = async (payload) => {
+  if (!socket || !selectedUser || !payload) return;
 
-    // استخراج اطلاعات پیام (پشتیبانی از آبجکت جدید و همچنین رشته‌های متنی قدیمی در صورت نیاز)
-    const content = typeof messageData === 'object' ? messageData.content : messageData;
-    const messageType = typeof messageData === 'object' ? messageData.messageType : "text";
-    const mediaUrl = typeof messageData === 'object' ? messageData.mediaUrl : null;
+  let textToSend = "";
+  let messageType = "text";
+  let mediaUrl = null;
 
-    const clientId = crypto.randomUUID();
-    
-    // آپدیت State محلی برای نمایش فوری در صفحه
-    const newMsg = {
-      id: clientId,
-      clientId,
-      from: user.username,
-      to: selectedUser,
-      text: content, // برای عکس، نام فایل در اینجا قرار می‌گیرد
-      messageType,   // "text" یا "image"
-      mediaUrl,      // لینک فایل رمزنگاری شده در سرور (اگر عکس باشد)
-      timestamp: new Date(),
-      status: "sending"
-    };
+  // تشخیص نوع پیام ورودی
+  if (typeof payload === "string") {
+    textToSend = payload;
+  } else {
+    // اگر ورودی آبجکت بود (چه متن چه فایل)
+    textToSend = payload.content || payload.text || "";
+    messageType = payload.messageType || "text";
+    mediaUrl = payload.mediaUrl || null;
+  }
 
-    setMessages((prev) => [...prev, newMsg]);
+  if (!textToSend && !mediaUrl) return;
 
-    try {
-      // رمزنگاری محتوای متنی (یا نام فایل)
-      const encryptedPayload = await encryptMessage(content);
-
-      // ارسال داده‌ها به سوکت
-      socket.emit("private", {
-        ...encryptedPayload,
-        to: selectedUser,
-        clientId,
-        messageType, // ارسال نوع پیام به بک‌اند
-        mediaUrl     // ارسال لینک فایل به بک‌اند
-      });
-
-      console.log("رفت سمت سوکت با clientId:", clientId, "و نوع:", messageType);
-    } catch (err) {
-      console.error("encrypt/send failed:", err);
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.clientId === clientId
-            ? { ...m, status: "failed", text: "[ارسال ناموفق]" }
-            : m
-        )
-      );
-    }
+  const clientId = crypto.randomUUID();
+  const newLocalMsg = {
+    id: clientId,
+    clientId,
+    from: user.username,
+    to: selectedUser,
+    text: textToSend,
+    messageType: messageType,
+    mediaUrl: mediaUrl,
+    timestamp: new Date(),
+    status: "sending"
   };
+
+  setMessages((prev) => [...prev, newLocalMsg]);
+
+  try {
+    const encryptedData = await encryptMessage(textToSend);
+
+    // ارسال به سرور - حتما فیلدهای نوع و آدرس رسانه را بفرستید
+    socket.emit("private", {
+      ...encryptedData, // شامل فیلد message
+      to: selectedUser,
+      clientId: clientId,
+      messageType: messageType,
+      mediaUrl: mediaUrl 
+    });
+  } catch (err) {
+    console.error("Send error:", err);
+  }
+};
 
   if (!selectedUser) {
     return (
