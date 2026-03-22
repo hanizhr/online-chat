@@ -28,6 +28,10 @@ export default defineConfig({
         target: 'http://localhost:3000/api/users',
         changeOrigin: true
       },
+      '/upload': {
+        target: 'http://localhost:3000/api',
+        changeOrigin: true
+      },
       // هدایت درخواست‌های سوکت
       '/socket.io': {
         target: 'http://localhost:3000',

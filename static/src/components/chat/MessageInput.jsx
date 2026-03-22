@@ -103,7 +103,7 @@ const handleSend = (e) => {
 
       // ارسال به بک‌اند برای ذخیره فایل
       // توجه: آدرس API آپلود خود را در صورت نیاز اینجا جایگزین کنید
-      const response = await fetch("http://localhost:3000/api/upload", {
+      const response = await fetch("/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
