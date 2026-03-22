@@ -130,7 +130,7 @@ const handleSend = (e) => {
   return (
     <form 
       dir="ltr"
-      className="sticky bottom-0 flex flex-row-reverse items-end gap-3 p-3 md:p-4 bg-slate-900/50 backdrop-blur-xl border-t border-white/5" 
+      className="sticky  bottom-0 flex flex-row-reverse items-end gap-3 p-3 md:p-4 bg-slate-900/50 backdrop-blur-xl border-t border-white/5" 
       onSubmit={handleSend}
     >
       {/* دکمه ارسال متن */}
@@ -188,7 +188,7 @@ const handleSend = (e) => {
         onKeyDown={handleKeyDown}
         rows={1}
         disabled={isUploading}
-        className="flex-1 bg-black/20 text-slate-100 placeholder-slate-400 px-5 py-3 rounded-2xl border border-white/5 focus:outline-none focus:border-blue-500/40 focus:bg-black/30 transition-all duration-300 resize-none overflow-y-auto disabled:opacity-60"
+        className=" select-text flex-1 bg-black/20 text-slate-100 placeholder-slate-400 px-5 py-3 rounded-2xl border border-white/5 focus:outline-none focus:border-blue-500/40 focus:bg-black/30 transition-all duration-300 resize-none overflow-y-auto disabled:opacity-60"
         style={{ minHeight: "50px" }}
       />
 

@@ -32,7 +32,7 @@ const MessageBubble = ({ msg, isMe }) => {
               />
               {/* اگر نام فایل یا متنی همراه عکس بود، زیر آن نمایش داده می‌شود */}
               {msg.text && (
-                <span className="text-xs opacity-80">{msg.text}</span>
+                <span className=" select-text text-xs opacity-80">{msg.text}</span>
               )}
             </div>
           ) : (
