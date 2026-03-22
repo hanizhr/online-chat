@@ -129,6 +129,7 @@ const handleSend = (e) => {
 
   return (
     <form 
+      dir="ltr"
       className="sticky bottom-0 flex flex-row-reverse items-end gap-3 p-3 md:p-4 bg-slate-900/50 backdrop-blur-xl border-t border-white/5" 
       onSubmit={handleSend}
     >
