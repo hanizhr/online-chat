@@ -20,7 +20,7 @@ const MessageBubble = ({ msg, isMe }) => {
         </div>
         
         {/* محتوای پیام (عکس یا متن) */}
-        <div className="whitespace-pre-wrap break-words mt-1">
+        <div className="whitespace-pre-wrap wrap-break-word mt-1">
           {msg.messageType === "image" && msg.mediaUrl ? (
             <div className="flex flex-col gap-2">
               <img 

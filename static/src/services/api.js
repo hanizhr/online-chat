@@ -36,6 +36,21 @@ export const registerApi = async (username, password) => {
   return data;
 };
 
+export const uploadApi = async (base64Data , filename) => {
+  const res = await fetch("/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        fileData: base64Data,
+        fileName: filename,
+      }),
+      });
+  const data = await res.json();
+  if (!res.ok) throw new Error (data.error || "خطا در بارگزاری فایل")
+  return data;
+}
+
 export const logoutApi = async () => {
   await fetch("/logout", {
     method: "POST",

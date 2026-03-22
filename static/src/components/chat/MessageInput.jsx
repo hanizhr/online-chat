@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-
+import { uploadApi } from "../../services/api";
 // تابع فشرده‌سازی عکس در سمت کلاینت
 const compressImage = (file, quality = 0.7, maxWidth = 800) => {
   return new Promise((resolve) => {
@@ -103,16 +103,8 @@ const handleSend = (e) => {
 
       // ارسال به بک‌اند برای ذخیره فایل
       // توجه: آدرس API آپلود خود را در صورت نیاز اینجا جایگزین کنید
-      const response = await fetch("/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fileData: base64Data,
-          fileName: file.name,
-        }),
-      });
-
-      const data = await response.json();
+      const data = await uploadApi(base64Data,file.name)
+    
 
       if (data.url) {
         // ✅ ارسال ساختار دقیق و سازگار با ChatArea بعد از آپلود موفق
