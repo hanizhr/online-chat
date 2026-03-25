@@ -60,9 +60,20 @@ export const Download = (req, res) => {
     // 3. رمزگشایی
     const decipher = crypto.createDecipheriv('aes-256-cbc', ENCRYPTION_KEY, iv);
     const decryptedBuffer = Buffer.concat([decipher.update(actualEncryptedContent), decipher.final()]);
+    // const mimeTypes = {
+    //   'jpg': 'image/jpeg',
+    //   'jpeg': 'image/jpeg',
+    //   'png': 'image/png',
+    //   'mp4': 'video/mp4',
+    //   'mp3': 'audio/mpeg',
+    //   'pdf': 'application/pdf',
+    //   // سایر پسوندهای مورد نیاز
+    // };
+    // const mimeType = mimeTypes[ext.toLowerCase()] || 'application/octet-stream';
+    // res.setHeader('Content-Type', mimeType);
+    // به جای خط قبلی این را بنویسید:
+    res.setHeader('Content-Type', 'application/octet-stream');
 
-    // 4. ارسال فایل به کلاینت (می‌توانید Content-Type را داینامیک کنید)
-    res.setHeader('Content-Type', 'image/jpeg'); // فرض بر این است که فایل عکس است
     res.send(decryptedBuffer);
 
   } catch (error) {

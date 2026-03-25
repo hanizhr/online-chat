@@ -105,12 +105,17 @@ const handleSend = (e) => {
       // توجه: آدرس API آپلود خود را در صورت نیاز اینجا جایگزین کنید
       const data = await uploadApi(base64Data,file.name)
     
+      const ext = file.name.split('.').pop().toLowerCase();
+      let messageType = 'file'; // پیش‌فرض
+      if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) messageType = 'image';
+      if (['mp4', 'webm', 'ogg'].includes(ext)) messageType = 'video';
+      if (['mp3', 'wav', 'ogg'].includes(ext)) messageType = 'audio';
 
       if (data.url) {
         // ✅ ارسال ساختار دقیق و سازگار با ChatArea بعد از آپلود موفق
         onSend({ 
           content: file.name, 
-          messageType: file.type.startsWith("image/") ? "image" : "file", 
+          messageType: messageType,
           mediaUrl: data.url 
         });
       } else {
