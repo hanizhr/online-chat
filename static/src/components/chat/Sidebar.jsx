@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 import { searchUsersApi } from "../../services/api";
+import { useNavigate } from "react-router-dom";
 import UserItem from "./UserItem";
 
 const Sidebar = ({
@@ -9,7 +10,9 @@ const Sidebar = ({
   selectedUser,
   onSelectUser,
 }) => {
-  const { user, logout } = useContext(AuthContext);
+  const { user } = useContext(AuthContext); 
+  const navigate = useNavigate(); // تعریف navigate
+
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
 
@@ -48,20 +51,23 @@ const Sidebar = ({
   return (
     <div className={`w-full md:w-80 h-full flex-col bg-slate-900/85 backdrop-blur-2xl border-e border-white/10 shrink-0 ${selectedUser ? "hidden md:flex" : "flex"}`}>
       
-      {/* هدر سایدبار */}
+     {/* هدر سایدبار */}
       <div className="flex items-center justify-between p-5 border-b border-white/5 bg-white/5">
         <div className="flex items-center gap-2">
-          
           <div className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-200 tracking-wide">
             Bitgram
           </div>
         </div>
 
+        {/* دکمه پروفایل به جای خروج */}
         <button
-          onClick={logout}
-          className="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-white/5 transition-all duration-300"
+          onClick={() => navigate('/profile')}
+          className="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-blue-500/20 text-slate-300 hover:text-blue-300 border border-white/5 transition-all duration-300 flex items-center gap-2"
         >
-          {currentUsername || "در حال دریافت..."} (خروج)
+          <span>{currentUsername || "کاربر"}</span>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
         </button>
       </div>
 

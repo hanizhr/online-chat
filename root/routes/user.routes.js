@@ -1,9 +1,15 @@
 import { Router } from 'express';
-import { searchUsers } from '../controllers/user.controller.js';
+import { searchUsers, getProfile, updateProfile } from '../controllers/user.controller.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
 
 const router = Router();
+console.log('we are in router biches')
+
+// مسیرهای موجود
 router.get('/search', requireAuth, searchUsers);
 
-export default router;
+// مسیرهای جدید پروفایل (محافظت شده با requireAuth)
+router.get('/profile', requireAuth, getProfile);
+router.put('/profile', requireAuth, updateProfile);
 
+export default router;

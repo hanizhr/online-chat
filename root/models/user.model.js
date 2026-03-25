@@ -37,3 +37,48 @@ export const searchUsersByQuery = async (query, currentUser) => {
   
   return result.rows;
 };
+
+// دریافت اطلاعات کاربر (بدون پسورد) برای نمایش در پروفایل
+export const getUserById = async (id) => {
+  if (!id) return null;
+
+  const result = await client.execute({
+    sql: "SELECT id, username, profilePic FROM users WHERE id = ?",
+    args: [id]
+  });
+  
+  return result.rows[0] || null;
+};
+
+// آپدیت مشخصات کاربر
+export const updateUser = async (id, newUsername, newProfilePic) => {
+  const safeProfilePic = newProfilePic || '';
+  
+  await client.execute({
+    sql: "UPDATE users SET username = ?, profilePic = ? WHERE id = ?",
+    args: [newUsername, safeProfilePic, id]
+  });
+};
+
+
+// دریافت اطلاعات کامل کاربر با نام کاربری
+export const getUserProfile = async (username) => {
+  if (!username) return null;
+
+  const result = await client.execute({
+    sql: "SELECT id, username, profilePic FROM users WHERE username = ?",
+    args: [username]
+  });
+  
+  return result.rows[0] || null;
+};
+
+// آپدیت کردن پروفایل کاربر بر اساس نام کاربری فعلی
+export const updateUserProfile = async (currentUsername, newUsername, newProfilePic) => {
+  await client.execute({
+    sql: "UPDATE users SET username = ?, profilePic = ? WHERE username = ?",
+    args: [newUsername, newProfilePic || '', currentUsername]
+  });
+  
+  return { username: newUsername, profilePic: newProfilePic };
+};

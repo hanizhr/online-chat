@@ -28,6 +28,10 @@ export default defineConfig({
         target: 'http://localhost:3000/api/users',
         changeOrigin: true
       },
+       '/profile': {
+        target: 'http://localhost:3000/api/users',
+        changeOrigin: true
+      },
       '/upload': {
         target: 'http://localhost:3000/api/media',
         changeOrigin: true
