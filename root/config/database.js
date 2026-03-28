@@ -2,7 +2,7 @@ import { createClient } from '@libsql/client';
 
 // اتصال به دیتابیس محلی (فایل chat.db به صورت خودکار ساخته می‌شود)
 export const client = createClient({
-  url: "file:chat.db"
+  url: "file:../chat.db"
 });
 
 // تابع ساخت جداول دیتابیس

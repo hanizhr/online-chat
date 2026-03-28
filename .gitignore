@@ -2,4 +2,4 @@ root/node_modules/
 static/node_modules/
 uploads/
 root/database.json
-root/chat.db
+/home/hani/Desktop/bitgram/chat.db
