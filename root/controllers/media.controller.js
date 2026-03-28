@@ -1,45 +1,44 @@
 // --- روت آپلود و رمزنگاری فایل ---
-import crypto from 'crypto';
-import fs from 'fs';
-import path from 'path';
+import fs from "fs";
+import path from "path";
+import crypto from "crypto";
+
 const ENCRYPTION_KEY = crypto.scryptSync('my_super_secret_password', 'salt', 32); 
+
+ 
 export const Upload = (req, res) => {
   try {
-    const { fileData, fileName } = req.body;
-    if (!fileData) return res.status(400).json({ error: 'فایلی ارسال نشده است' });
+    // چون از multer استفاده می‌کنیم:
+    if (!req.file) {
+      return res.status(400).json({ error: "فایلی ارسال نشده است" });
+    }
 
-    // 1. استخراج دیتای خالص و تبدیل به بافر (Buffer)
-    const base64Data = fileData.replace(/^data:([A-Za-z-+/]+);base64,/, '');
-    const buffer = Buffer.from(base64Data, 'base64');
+    // بایت‌های خام ویدیو
+    const buffer = req.file.buffer; // قبلاً از base64 می‌ساختی، حالا مستقیم از multer می‌گیری
 
-    // 2. ساخت یک IV (بردار مقداردهی اولیه) تصادفی برای امنیت بیشتر
+    // رمزنگاری مثل قبل
     const iv = crypto.randomBytes(16);
-    
-    // 3. رمزنگاری بافر
-    const cipher = crypto.createCipheriv('aes-256-cbc', ENCRYPTION_KEY, iv);
+    const cipher = crypto.createCipheriv("aes-256-cbc", ENCRYPTION_KEY, iv);
     const encryptedBuffer = Buffer.concat([cipher.update(buffer), cipher.final()]);
-
-    // 4. ترکیب IV و دیتای رمز شده برای ذخیره (برای رمزگشایی به IV نیاز داریم)
     const finalDataToSave = Buffer.concat([iv, encryptedBuffer]);
 
-    // 5. ذخیره در هارد (با پسوند دلخواه یا بدون پسوند برای امنیت بیشتر)
-    const ext = fileName.split('.').pop();
-    const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1e9) + '.enc'; // پسوند enc
-    
-    const uploadDir = path.join(process.cwd(), 'uploads');
+    // نام فایل رمز‌شده (هنوز هم .enc)
+    const uploadDir = path.join(process.cwd(), "uploads");
     if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir);
-    
+
+    const uniqueName =
+      Date.now() + "-" + Math.round(Math.random() * 1e9) + ".enc";
+
     fs.writeFileSync(path.join(uploadDir, uniqueName), finalDataToSave);
 
-    // 6. برگرداندن آدرس روتِ رمزگشایی
-    const fileUrl = `${req.protocol}://${req.get('host')}/api/media/download/${uniqueName}`;
+    const fileUrl = `${req.protocol}://${req.get("host")}/api/media/download/${uniqueName}`;
     res.json({ url: fileUrl });
-
   } catch (error) {
-    console.error('خطا در آپلود:', error);
-    res.status(500).json({ error: 'خطا در ذخیره فایل' });
+    console.error("خطا در آپلود:", error);
+    res.status(500).json({ error: "خطا در ذخیره فایل" });
   }
 };
+
 
 // --- روت جدید برای نمایش و رمزگشایی فایل ---
 export const Download = (req, res) => {
@@ -60,18 +59,7 @@ export const Download = (req, res) => {
     // 3. رمزگشایی
     const decipher = crypto.createDecipheriv('aes-256-cbc', ENCRYPTION_KEY, iv);
     const decryptedBuffer = Buffer.concat([decipher.update(actualEncryptedContent), decipher.final()]);
-    // const mimeTypes = {
-    //   'jpg': 'image/jpeg',
-    //   'jpeg': 'image/jpeg',
-    //   'png': 'image/png',
-    //   'mp4': 'video/mp4',
-    //   'mp3': 'audio/mpeg',
-    //   'pdf': 'application/pdf',
-    //   // سایر پسوندهای مورد نیاز
-    // };
-    // const mimeType = mimeTypes[ext.toLowerCase()] || 'application/octet-stream';
-    // res.setHeader('Content-Type', mimeType);
-    // به جای خط قبلی این را بنویسید:
+
     res.setHeader('Content-Type', 'application/octet-stream');
 
     res.send(decryptedBuffer);

@@ -1,9 +1,14 @@
 import { Router } from "express";
-import { Download , Upload } from "../controllers/media.controller.js";
+import multer from "multer";
+import { Download, Upload } from "../controllers/media.controller.js";
 
-const router = Router()
+const router = Router();
 
-router.post("/upload", Upload)
-router.get("/download/:filename", Download)
+// استفاده از حافظه برای نگه داشتن فایل به صورت buffer
+const upload = multer({ storage: multer.memoryStorage() });
 
-export default router
+// "file" باید با همان نامی که در فرانت در FormData.append می‌فرستی یکی باشد
+router.post("/upload", upload.single("file"), Upload);
+router.get("/download/:filename", Download);
+
+export default router;

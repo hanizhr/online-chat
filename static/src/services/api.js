@@ -1,6 +1,6 @@
 
 export const fetchMe = async () => {
-  const res = await fetch("api/auth/me", {
+  const res = await fetch("/me", {
     method: "GET",
     credentials: "include"
   });
@@ -14,7 +14,7 @@ export const fetchMe = async () => {
 };
 
 export const loginApi = async (username, password) => {
-  const res = await fetch("api/auth/login", {
+  const res = await fetch("/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -25,7 +25,7 @@ export const loginApi = async (username, password) => {
 };
 
 export const registerApi = async (username, password) => {
-  const res = await fetch("api/auth/register", {
+  const res = await fetch("/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -36,30 +36,35 @@ export const registerApi = async (username, password) => {
   return data;
 };
 
-export const uploadApi = async (base64Data , filename) => {
-  const res = await fetch("/api/media/upload", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({
-        fileData: base64Data,
-        fileName: filename,
-      }),
-      });
+// api.js
+export const uploadApi = async (file) => {
+  const formData = new FormData();
+  // این "file" باید با نامی که در multer گذاشتی ("file") یکی باشد
+  formData.append("file", file);
+
+  const res = await fetch("/upload", {
+    method: "POST",
+    credentials: "include",
+    body: formData, // دیگه Content-Type ست نکن، خود مرورگر می‌ذاره
+  });
+
+  if (!res.ok) {
+    throw new Error("Upload failed");
+  }
+
   const data = await res.json();
-  if (!res.ok) throw new Error (data.error || "خطا در بارگزاری فایل")
-  return data;
-}
+  return data; // { url: "..." }
+};
 
 export const logoutApi = async () => {
-  await fetch("/api/auth/logout", {
+  await fetch("/logout", {
     method: "POST",
     credentials: "include"
   });
 };
 
 export const searchUsersApi = async (query) => {
-  const res = await fetch(`/api/users/search?q=${query}`, {
+  const res = await fetch(`/search?q=${query}`, {
     method: "GET",
     // اضافه کردن این خط بسیار حیاتی است، وگرنه میدلور requireAuth در بک‌اند اجازه جستجو نمی‌دهد
     credentials: "include" 
@@ -72,7 +77,7 @@ export const searchUsersApi = async (query) => {
 export const fetchProfileApi = async () => {
   // فرض بر این است که پروکسی شما /profile را به /api/users/profile متصل می‌کند
   // اگر پروکسی ندارید و مستقیما می‌فرستید، آدرس کامل بدهید: '/api/users/profile'
-  const res = await fetch("/api/users/profile", {
+  const res = await fetch("/profile", {
     method: "GET",
     credentials: "include", // بسیار مهم برای ارسال کوکی سشن
   });
@@ -86,7 +91,7 @@ export const fetchProfileApi = async () => {
 
 // ویرایش اطلاعات پروفایل
 export const updateProfileApi = async (username, profilePic) => {
-  const res = await fetch("/api/users/profile", {
+  const res = await fetch("/profile", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     credentials: "include",

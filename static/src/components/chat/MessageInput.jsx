@@ -81,56 +81,41 @@ const handleSend = (e) => {
   };
 
   const handleFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-    setIsUploading(true);
+  setIsUploading(true);
 
-    try {
-      let base64Data = "";
+  try {
+    // مستقیماً فایل را آپلود کن (بدون Base64)
+    const data = await uploadApi(file);  // ← فقط file ارسال می‌شود
 
-      // اگر عکس است، فشرده‌سازی کن
-      if (file.type.startsWith("image/")) {
-        base64Data = await compressImage(file, 0.7, 800);
-      } else {
-        // برای فایل‌های غیر عکس
-        const reader = new FileReader();
-        base64Data = await new Promise((resolve) => {
-          reader.readAsDataURL(file);
-          reader.onload = () => resolve(reader.result);
-        });
-      }
+    const ext = file.name.split('.').pop().toLowerCase();
+    let messageType = "file"; // default
 
-      // ارسال به بک‌اند برای ذخیره فایل
-      // توجه: آدرس API آپلود خود را در صورت نیاز اینجا جایگزین کنید
-      const data = await uploadApi(base64Data,file.name)
-    
-      const ext = file.name.split('.').pop().toLowerCase();
-      let messageType = 'file'; // پیش‌فرض
-      if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) messageType = 'image';
-      if (['mp4', 'webm', 'ogg'].includes(ext)) messageType = 'video';
-      if (['mp3', 'wav', 'ogg'].includes(ext)) messageType = 'audio';
+    if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) messageType = 'image';
+    if (['mp4', 'webm', 'ogg'].includes(ext)) messageType = 'video';
+    if (['mp3', 'wav', 'ogg'].includes(ext)) messageType = 'audio';
 
-      if (data.url) {
-        // ✅ ارسال ساختار دقیق و سازگار با ChatArea بعد از آپلود موفق
-        onSend({ 
-          content: file.name, 
-          messageType: messageType,
-          mediaUrl: data.url 
-        });
-      } else {
-        alert("خطا در دریافت لینک آپلود از سرور.");
-      }
-
-    } catch (error) {
-      console.error("Error processing or uploading file:", error);
-      alert("مشکلی در آپلود فایل پیش آمد. لطفا دوباره تلاش کنید.");
-    } finally {
-      setIsUploading(false);
-      // برای امکان انتخاب مجدد همان فایل
-      if (fileInputRef.current) fileInputRef.current.value = "";
+    if (data.url) {
+      // ارسال ساختار یک پیام حاوی فایل
+      onSend({
+        content: file.name,
+        messageType,
+        mediaUrl: data.url
+      });
+    } else {
+      alert("خطا در دریافت لینک آپلود از سرور.");
     }
-  };
+
+  } catch (error) {
+    console.error("Error uploading file:", error);
+    alert("مشکلی در آپلود فایل پیش آمد. دوباره تلاش کنید.");
+  } finally {
+    setIsUploading(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+};
 
   return (
     <form 
