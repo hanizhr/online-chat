@@ -1,10 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import http from 'http';
-import session from 'express-session';
 import cors from 'cors';
 import path from 'path';  
-
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import mediaRoutes from './routes/media.routes.js';
@@ -39,16 +37,6 @@ app.use(express.urlencoded({ limit: '100mb', extended: true }));
 
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
-app.use(session({
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: { 
-    secure: process.env.NODE_ENV === 'production', 
-    httpOnly: true,
-    maxAge: 1000 * 60 * 60 * 24 * 7
-  }
-}));
 // مسیرهای اصلی
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);

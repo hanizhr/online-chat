@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 import { searchUsersApi } from "../../services/api";
 import { useNavigate } from "react-router-dom";
@@ -12,7 +12,7 @@ const Sidebar = ({
 }) => {
   const { user } = useContext(AuthContext); 
   const navigate = useNavigate(); // تعریف navigate
-
+  console.log("this is the selected user :",selectedUser)
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
 

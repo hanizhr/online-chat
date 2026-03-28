@@ -11,11 +11,10 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       try {
         const response = await fetchMe();
-        
-        // بک‌اند شما دیتا را داخل کلید "user" برمی‌گرداند، نه "username"
-        // بررسی می‌کنیم که حتما response.user مقدار داشته باشد (null نباشد)
         if (response && response.user) {
-          setUser({ username: response.user });
+          setUser({ 
+            username: response.user.username
+          });
         } else {
           setUser(null); // سشن نامعتبر است یا کاربر لاگین نیست
         }

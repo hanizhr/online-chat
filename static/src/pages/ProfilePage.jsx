@@ -1,8 +1,8 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../contexts/AuthContext";
-import { updateProfileApi } from "../services/api";
-
+import { updateProfileApi , fetchProfileApi } from "../services/api";
+const profileData = await (fetchProfileApi())
 const ProfilePage = () => {
   const { user, setUser, logout } = useContext(AuthContext); 
   const navigate = useNavigate();
@@ -10,8 +10,8 @@ const ProfilePage = () => {
   // استیت‌های مدیریت فرم
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
-    username: user?.username || "",
-    profilePic: user?.profilePic || "",
+    username: profileData.username || "",
+    profilePic: profileData.profilePic || "",
   });
   const [status, setStatus] = useState({ type: "", message: "" });
   const [isLoading, setIsLoading] = useState(false);
@@ -47,14 +47,13 @@ const ProfilePage = () => {
     setStatus({ type: "", message: "" });
 
     try {
-      const result = await updateProfileApi(formData);
+      const result = await updateProfileApi(formData.username, formData.profilePic);
       
       if (result.error) {
         setStatus({ type: "error", message: result.error });
       } else {
         setStatus({ type: "success", message: "پروفایل با موفقیت بروزرسانی شد" });
         setIsEditing(false);
-        // آپدیت کردن اطلاعات کاربر در استیت سراسری برنامه
         if (setUser) {
           setUser({ ...user, username: formData.username, profilePic: formData.profilePic });
         }
@@ -84,7 +83,8 @@ const ProfilePage = () => {
 
       {/* کارت پروفایل */}
       <div className="w-full max-w-md bg-slate-900/85 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl flex flex-col items-center">
-        
+          {console.log("this is user : ", user)}
+          {console.log(formData)}
         {/* آواتار کاربر - نمایش عکس یا حرف اول نام */}
         <div className="w-28 h-28 rounded-full bg-gradient-to-br from-blue-500/20 to-purple-500/20 border-2 border-white/10 flex items-center justify-center text-4xl text-blue-300 font-bold mb-6 shadow-inner overflow-hidden">
           {formData.profilePic ? (
@@ -115,8 +115,6 @@ const ProfilePage = () => {
             />
           </div>
 
-          {/* فیلد لینک عکس - فقط در حالت ویرایش نمایش داده می‌شود */}
-                   {/* فیلد انتخاب عکس - فقط در حالت ویرایش */}
           {isEditing && (
             <div>
               <label className="block text-slate-400 text-xs mb-1.5 px-1">انتخاب عکس پروفایل</label>

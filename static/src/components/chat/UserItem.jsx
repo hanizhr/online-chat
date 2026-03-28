@@ -1,5 +1,5 @@
-import React from "react";
-
+import { getUsersProfile } from "../../services/api";
+// const profilePic = profileData.profilePic
 const UserItem = ({ user, isActive = false, onClick, isOnline = false }) => {
     const username = 
     user?.contact || 
@@ -7,11 +7,11 @@ const UserItem = ({ user, isActive = false, onClick, isOnline = false }) => {
     user?.to ||
     (typeof user === "string" ? user : "کاربر نامشخص");
 
-  // برای لیست چت‌ها، متن آخرین پیام را به عنوان زیرنویس نشان می‌دهیم
-  const subtitle = user?.lastMessage || user?.subtitle || "";
-  
-  const avatarLetter = username !== "کاربر نامشخص" ? username.charAt(0).toUpperCase() : "?";
 
+  const subtitle = user?.lastMessage || user?.subtitle || "";
+
+  const avatarLetter = username !== "کاربر نامشخص" ? username.charAt(0).toUpperCase() : "?";
+  console.log("this is the passed user :",user)
   return (
     <div
       className={`flex items-center p-3 mx-2 my-1 rounded-2xl cursor-pointer transition-all duration-300 border border-transparent 

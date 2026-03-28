@@ -1,6 +1,8 @@
 import bcrypt from 'bcryptjs';
-// ✅ مشکل نام تابع حل شد: createUser به registerUser تغییر یافت
+import jwt from 'jsonwebtoken'; 
 import { registerUser, getUserByUsername } from '../models/user.model.js';
+
+const JWT_SECRET = process.env.JWT_SECRET_KEY; 
 
 export const register = async (req, res) => {
   try {
@@ -9,7 +11,6 @@ export const register = async (req, res) => {
       return res.status(400).json({ error: "Username and password are required" });
     }
 
-    // ✅ اضافه شدن await برای ارتباط با دیتابیس
     const existingUser = await getUserByUsername(username);
     if (existingUser) {
       return res.status(400).json({ error: "Username already exists" });
@@ -17,10 +18,20 @@ export const register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
     
-    // ✅ استفاده از نام صحیح تابع و اضافه شدن await
-    await registerUser(username, hashedPassword);
+    const user = await registerUser(username, hashedPassword);
+    const payload = { 
+        id: user.id, 
+        username: user.username 
+    };
 
-    res.status(201).json({ ok: true, message: "User registered successfully" });
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' }); // انقضا: ۷ روز
+
+
+    res.json({ 
+        ok: true, 
+        username: username,
+        token: token 
+    });
   } catch (error) {
     console.error("Register Error:", error);
     res.status(500).json({ error: "Internal server error" });
@@ -31,7 +42,6 @@ export const login = async (req, res) => {
   try {
     const { username, password } = req.body;
     
-    // ✅ اضافه شدن await (بدون این دستور، رمز عبور خوانده نمی‌شود و برنامه کرش می‌کند)
     const user = await getUserByUsername(username);
 
     if (!user) {
@@ -43,8 +53,19 @@ export const login = async (req, res) => {
       return res.status(400).json({ error: "Invalid credentials" });
     }
 
-    req.session.user = user.username;
-    res.json({ ok: true, username: user.username });
+    const payload = { 
+        id: user.id, 
+        username: user.username 
+    };
+
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' }); // انقضا: ۷ روز
+
+
+    res.json({ 
+        ok: true, 
+        username: user.username,
+        token: token 
+    });
   } catch (error) {
     console.error("Login Error:", error);
     res.status(500).json({ error: "Internal server error" });
@@ -52,15 +73,15 @@ export const login = async (req, res) => {
 };
 
 export const logout = (req, res) => {
-  req.session.destroy((err) => {
-    if (err) {
-      return res.status(500).json({ error: "Could not log out" });
-    }
-    res.clearCookie('connect.sid');
-    res.json({ ok: true, message: "Logged out successfully" });
-  });
+    res.json({ ok: true, message: "Logged out successfully. Please remove token from client." });
 };
 
 export const getMe = (req, res) => {
-  res.json({ user: req.session.user || null });
+
+  res.json({ 
+    user:{
+      username: req.user ? req.user.username : null,
+      id: req.user ? req.user.id : null
+    }
+   });
 };

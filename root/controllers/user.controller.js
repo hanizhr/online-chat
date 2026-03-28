@@ -1,7 +1,10 @@
+import jwt from 'jsonwebtoken';
+
 import { searchUsersByQuery, getUserById, updateUser } from '../models/user.model.js';
 
 
-// ✅ کلمه async به تابع اضافه شد
+const JWT_SECRET = process.env.JWT_SECRET_KEY ;
+
 export const searchUsers = async (req, res) => {
   try {
     const { q } = req.query;
@@ -9,10 +12,9 @@ export const searchUsers = async (req, res) => {
       return res.json([]);
     }
 
-    // ✅ فقط نام کاربری (رشته) را استخراج می‌کنیم، نه کل آبجکت را
-    const currentUsername = req.session.user?.username || '';
+
+    const currentUsername = req.user?.username || '';
     
-    // ✅ کلمه await اضافه شد و فقط currentUsername پاس داده شد
     const users = await searchUsersByQuery(q.trim(), currentUsername);
     
     res.json(users);
@@ -25,10 +27,11 @@ export const searchUsers = async (req, res) => {
 
 export const getProfile = async (req, res) => {
   try {
-    // خواندن نام کاربری از سشن به جای id
-    const currentUsername = req.session.user.username; 
+
+    const currentUserId = req.user.id; 
     
-    const user = await searchUsers(currentUsername);
+
+    const user = await getUserById(currentUserId);
     
     if (!user) {
       return res.status(404).json({ error: "کاربر یافت نشد" });
@@ -41,28 +44,61 @@ export const getProfile = async (req, res) => {
   }
 };
 
+
 export const updateProfile = async (req, res) => {
   try {
-    const currentUsername = req.session.user.username;
+
+    const currentUsername = req.user.username;
+
+    const currentUserId = req.user.id; 
+    
     const { username, profilePic } = req.body;
 
     if (!username) {
       return res.status(400).json({ error: "نام کاربری نمی‌تواند خالی باشد" });
     }
 
-    const updatedUser = await updateUserProfile(currentUsername, username, profilePic);
-    
-    // آپدیت کردن اطلاعات سشن با مقادیر جدید
-    req.session.user.username = updatedUser.username;
-    req.session.user.profilePic = updatedUser.profilePic;
 
-    res.json(updatedUser);
+    const updatedUser = await updateUser(currentUserId, username, profilePic);
+
+    
+    const payload = { 
+      id: updatedUser.id, 
+      username: updatedUser.username 
+    };
+    const newToken = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+
+    res.json({
+      user: updatedUser,
+      token: newToken
+    });
+
   } catch (error) {
     console.error("Update Profile Error:", error);
-    // مدیریت خطای تکراری بودن نام کاربری جدید
-    if (error.message.includes("UNIQUE") || error.message.includes("constraint failed")) {
+    if (error.message && (error.message.includes("UNIQUE") || error.message.includes("constraint failed"))) {
       return res.status(400).json({ error: "این نام کاربری قبلا استفاده شده است" });
     }
     res.status(500).json({ error: "خطای سرور" });
   }
 };
+
+export const getUsersProfile = async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    if (!id || id.trim() === '') {
+      return res.status(400).json({ error: "شناسه کاربر نامعتبر است" });
+    }
+    
+    const user = await getUserById(id.trim());
+    
+    if (!user) {
+      return res.status(404).json({ error: "کاربر یافت نشد" });
+    }
+    
+    return res.status(200).json(user);
+    
+  } catch (error) {
+    return res.status(500).json({ error: "خطای سمت سرور" });
+  }
+}

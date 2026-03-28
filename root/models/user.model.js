@@ -58,6 +58,10 @@ export const updateUser = async (id, newUsername, newProfilePic) => {
     sql: "UPDATE users SET username = ?, profilePic = ? WHERE id = ?",
     args: [newUsername, safeProfilePic, id]
   });
+  return { 
+    id: id, 
+    username: newUsername, 
+  };
 };
 
 
