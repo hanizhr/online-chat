@@ -4,6 +4,7 @@ const getAuthHeader = () => {
   if (token) {
     return { "Authorization": `Bearer ${token}` };
   }
+  console.log("no token")
   return {}; 
 };
 
@@ -111,7 +112,8 @@ export const fetchProfileApi = async () => {
   });
   
   if (!res.ok) {
-    throw new Error("خطا در دریافت اطلاعات پروفایل");
+    console.log("خطا در دریافت اطلاعات پروفایل");
+    return
   }
   
   return res.json();

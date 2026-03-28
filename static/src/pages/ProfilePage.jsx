@@ -1,20 +1,57 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../contexts/AuthContext";
-import { updateProfileApi , fetchProfileApi } from "../services/api";
-const profileData = await (fetchProfileApi())
+import { updateProfileApi, fetchProfileApi } from "../services/api";
+
 const ProfilePage = () => {
   const { user, setUser, logout } = useContext(AuthContext); 
   const navigate = useNavigate();
 
-  // استیت‌های مدیریت فرم
+  // استیت‌های مدیریت فرم (مقادیر اولیه را خالی می‌گذاریم تا بعدا از API بگیریم)
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
-    username: profileData.username || "",
-    profilePic: profileData.profilePic || "",
+    username: "",
+    profilePic: "",
   });
   const [status, setStatus] = useState({ type: "", message: "" });
+  
+  // استیت برای دکمه ذخیره
   const [isLoading, setIsLoading] = useState(false);
+  // استیت برای لودینگ اولیه صفحه
+  const [isPageLoading, setIsPageLoading] = useState(true);
+
+  // واکشی اطلاعات پروفایل بعد از رندر شدن کامپوننت
+  useEffect(() => {
+    // اگر کاربری در کانتکست وجود نداشت، او را به صفحه ورود بفرست
+    if (!user) {
+      navigate("/"); // یا مسیر صفحه لاگین مثلا "/login"
+      return;
+    }
+
+    const getProfileData = async () => {
+      try {
+        const data = await fetchProfileApi();
+        // پر کردن استیت با دیتای دریافتی از سرور
+        setFormData({
+          username: data.username || "",
+          profilePic: data.profilePic || "",
+        });
+      } catch (error) {
+        console.error("خطا در دریافت پروفایل:", error);
+        // اگر ارور 401 بود یعنی توکن منقضی شده یا معتبر نیست
+        if (error?.response?.status === 401 || error.status === 401) {
+          logout();
+          navigate("/");
+        } else {
+          setStatus({ type: "error", message: "خطا در دریافت اطلاعات پروفایل" });
+        }
+      } finally {
+        setIsPageLoading(false); // پایان لودینگ اولیه
+      }
+    };
+
+    getProfileData();
+  }, [user, navigate, logout]);
 
   const handleLogout = async () => {
     await logout();
@@ -24,10 +61,10 @@ const ProfilePage = () => {
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
-    const handleFileChange = (e) => {
+
+  const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      // تبدیل فایل عکس به رشته متنی (Base64) برای ارسال به سرور
       const reader = new FileReader();
       reader.onloadend = () => {
         setFormData({ ...formData, profilePic: reader.result });
@@ -35,7 +72,6 @@ const ProfilePage = () => {
       reader.readAsDataURL(file);
     }
   };
-
 
   const handleSave = async () => {
     if (!formData.username.trim()) {
@@ -64,6 +100,16 @@ const ProfilePage = () => {
       setIsLoading(false);
     }
   };
+
+  // نمایش صفحه لودینگ تا زمانی که دیتای پروفایل گرفته شود
+  if (isPageLoading) {
+    return (
+      <div className="flex items-center justify-center h-dvh bg-gray-950 text-white">
+        در حال دریافت اطلاعات...
+      </div>
+    );
+  }
+
 
   return (
     <div className="flex flex-col items-center justify-center h-dvh bg-linear-to-br from-gray-950 via-slate-950 to-blue-950 overflow-hidden font-sans p-4 relative">

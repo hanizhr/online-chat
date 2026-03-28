@@ -1,5 +1,6 @@
 import { getUsersProfile } from "../../services/api";
 // const profilePic = profileData.profilePic
+
 const UserItem = ({ user, isActive = false, onClick, isOnline = false }) => {
     const username = 
     user?.contact || 
