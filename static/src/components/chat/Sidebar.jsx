@@ -7,16 +7,17 @@ import UserItem from "./UserItem";
 const Sidebar = ({
   recentChats = [],
   onlineUsers = [],
-  selectedUser,
+  selectedUser, // اکنون انتظار می‌رود یک آبجکت باشد: { id, username }
   onSelectUser,
 }) => {
   const { user } = useContext(AuthContext); 
-  const navigate = useNavigate(); // تعریف navigate
-  console.log("this is the selected user :",selectedUser)
+  const navigate = useNavigate();
+  
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
 
   const currentUsername = user?.username || "";
+  const currentUserId = user?.userId; // اضافه شدن آیدی کاربر فعلی
 
   useEffect(() => {
     if (!searchQuery.trim()) {
@@ -28,9 +29,10 @@ const Sidebar = ({
       try {
         const results = await searchUsersApi(searchQuery);
         const safeResults = Array.isArray(results) ? results : [];
+        // فیلتر کردن نتایج بر اساس ID به جای نام کاربری
         setSearchResults(
           safeResults.filter(
-            (u) => u?.username && u.username !== currentUsername
+            (u) => u?.id && u.id !== currentUserId
           )
         );
       } catch (e) {
@@ -40,18 +42,19 @@ const Sidebar = ({
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchQuery, currentUsername]);
+  }, [searchQuery, currentUserId]);
 
   const safeRecentChats = Array.isArray(recentChats) ? recentChats : [];
-  const safeOnlineUsers = Array.isArray(onlineUsers) ? onlineUsers : [];
-  console.log("chats : ",safeRecentChats)
+  // فرض بر این است که سرور آرایه‌ای از ID کاربران آنلاین را می‌فرستد
+  const safeOnlineUsers = Array.isArray(onlineUsers) ? onlineUsers : []; 
+  
   const displayList = searchQuery ? searchResults : safeRecentChats;
   const isSearchMode = searchQuery.length > 0;
 
   return (
     <div className={`w-full md:w-80 h-full flex-col bg-slate-900/85 backdrop-blur-2xl border-e border-white/10 shrink-0 ${selectedUser ? "hidden md:flex" : "flex"}`}>
       
-     {/* هدر سایدبار */}
+      {/* هدر سایدبار */}
       <div className="flex items-center justify-between p-5 border-b border-white/5 bg-white/5">
         <div className="flex items-center gap-2">
           <div className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-200 tracking-wide">
@@ -59,7 +62,7 @@ const Sidebar = ({
           </div>
         </div>
 
-        {/* دکمه پروفایل به جای خروج */}
+        {/* دکمه پروفایل */}
         <button
           onClick={() => navigate('/profile')}
           className="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-blue-500/20 text-slate-300 hover:text-blue-300 border border-white/5 transition-all duration-300 flex items-center gap-2"
@@ -93,22 +96,29 @@ const Sidebar = ({
       <div className="flex-1 overflow-y-auto pb-4 custom-scrollbar">
         {displayList.length === 0 ? (
           <div className="flex items-center justify-center h-20 text-slate-500 text-sm">
-            کاربری یافت نشد
+            {searchQuery ? "کاربری یافت نشد" : "گفتگوی فعالی ندارید."}
           </div>
         ) : (
           displayList.map((u, index) => {
-            const uName = u?.username || u?.contact || (typeof u === "string" ? u : null);
-            if (!uName) return null;
-            const uniqueKey = `${uName}-${index}`;
-            // console.log(u)
+            // اولویت با contactId است که از getRecentChats می‌آید، در غیر این صورت id (برای نتایج جستجو)
+            const chatUserId = u?.contactId || u?.id; 
+            const chatUsername = u?.contactUsername || u?.username;
+            
+            if (!chatUserId || !chatUsername) return null;
+            
+            const uniqueKey = `${chatUserId}-${index}`;
+            const userObj = { id: chatUserId, username: chatUsername };
+
             return (
               <UserItem
                 key={uniqueKey}
-                user={u}
-                isActive={selectedUser === uName}
-                isOnline={safeOnlineUsers.includes(uName)}
+                user={userObj}
+                // بررسی می‌کنیم کاربر انتخاب شده همین آیدی را دارد یا خیر
+                isActive={selectedUser?.id === chatUserId}
+                // onlineUsers حالا آرایه‌ای از IDها است
+                isOnline={safeOnlineUsers.includes(chatUserId) || safeOnlineUsers.some(ou => ou.id === chatUserId)}
                 onClick={() => {
-                  onSelectUser?.(uName);
+                  onSelectUser?.(userObj);
                   setSearchQuery("");
                 }}
               />

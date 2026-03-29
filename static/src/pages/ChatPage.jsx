@@ -30,6 +30,7 @@ const ChatPage = () => {
   return (
     
     <div className=" flex  h-dvh bg-linear-to-br from-gray-950 via-slate-950 to-blue-950 overflow-hidden font-sans ">
+      {console.log("this is socket context :",socket)}
       <Sidebar 
         recentChats={recentChats}
         onlineUsers={onlineUsers}

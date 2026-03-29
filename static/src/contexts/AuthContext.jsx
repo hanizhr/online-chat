@@ -13,7 +13,8 @@ export const AuthProvider = ({ children }) => {
         const response = await fetchMe();
         if (response && response.user) {
           setUser({ 
-            username: response.user.username
+            username: response.user.username,
+            userId: response.user.id
           });
         } else {
           setUser(null); // سشن نامعتبر است یا کاربر لاگین نیست
@@ -30,15 +31,41 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
+  // const login = async (username, password) => {
+  //   const data = await loginApi(username, password);
+  //   setUser({ username });
+  //   return data;
+  // };
+
+  // const register = async (username, password) => {
+  //   const data = await registerApi(username, password);
+  //   setUser({ username, userId: data.user.id });
+  //   return data;
+  // };
+
   const login = async (username, password) => {
-    const data = await loginApi(username, password);
-    setUser({ username });
-    return data;
+  const data = await loginApi(username, password);
+    // دریافت و ذخیره آیدی کاربر در زمان لاگین
+  if (data && data.user) {
+      setUser({
+        username: data.user.username,
+        userId: data.user.id, 
+      });
+  }
+  return data;
   };
 
   const register = async (username, password) => {
     const data = await registerApi(username, password);
-    setUser({ username });
+    // دریافت و ذخیره آیدی کاربر در زمان ثبت‌نام
+    if (data && data.user) {
+      setUser({
+        username: data.user.username,
+        userId: data.user.id, 
+      });
+    } else {
+      setUser(null);
+    }
     return data;
   };
 

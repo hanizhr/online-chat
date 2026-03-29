@@ -20,9 +20,10 @@ export const SocketProvider = ({ children }) => {
 
       newSocket.on("connect", () => {
         // اصلاح مهم: ارسال مستقیم رشته (String) به جای آبجکت
-        const usernameToSend = user.username || user;
-        newSocket.emit("login", {username: usernameToSend});
-        console.log("✅ به سرور سوکت وصل شد:", usernameToSend);
+        const userIdToSend = user.userId || user;
+        const usernameToSend = user.username
+        newSocket.emit("login", {userId: userIdToSend});
+        console.log("✅ به سرور سوکت وصل شد:", userIdToSend);
       });
 
       // پاکسازی سوکت هنگام خروج یا Unmount شدن

@@ -29,7 +29,10 @@ export const register = async (req, res) => {
 
     res.json({ 
         ok: true, 
-        username: username,
+        user: {
+          id: user.id,          // اضافه شدن آیدی
+          username: username    // قرار گرفتن داخل آبجکت user
+        },
         token: token 
     });
   } catch (error) {
@@ -62,9 +65,12 @@ export const login = async (req, res) => {
 
 
     res.json({ 
-        ok: true, 
-        username: user.username,
-        token: token 
+      ok: true, 
+      user: {
+        id: user.id,         
+        username: user.username 
+      },
+      token: token 
     });
   } catch (error) {
     console.error("Login Error:", error);

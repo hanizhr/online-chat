@@ -1,24 +1,27 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import MessageBubble from "./MessageBubble";
 
-const MessageList = ({ messages, myUsername }) => {
-  console.log(messages)
-  const bottomRef = useRef(null);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
+const MessageList = ({ messages, myUserId }) => {
   return (
-    <div dir="ltr" className="flex-1 no-scrollbar overflow-y-auto p-4 md:p-6 space-y-2 scroll-smooth">
-      {messages.map((msg) => (
-        <MessageBubble key={msg.id} msg={msg} isMe={
-            msg.from === myUsername || 
-            msg.from_user === myUsername || 
-            msg.fromUser === myUsername
-          } />
-      ))}
-      <div ref={bottomRef} className="h-1" />
+    <div dir="ltr" className="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar">
+      {messages && messages.length > 0 ? (
+        messages.map((msg) => {
+          // استخراج آیدی فرستنده (پشتیبانی از فرمت‌های قدیم و جدید)
+          const senderId = msg.from || msg.fromUserId || msg.fromUser;
+          
+          return (
+            <MessageBubble
+              key={msg.id || msg.clientId || Math.random().toString()}
+              message={msg}
+              isOwnMessage={senderId === myUserId}
+            />
+          )
+        })
+      ) : (
+        <div className="flex items-center justify-center h-full text-sm text-slate-500">
+          هنوز پیامی ارسال نشده است
+        </div>
+      )}
     </div>
   );
 };

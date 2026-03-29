@@ -1,93 +1,111 @@
-// 
+import React, { useState } from "react";
 
-import React from "react";
+const MessageBubble = ({ message, isOwnMessage }) => {
+  const msg = typeof message === "string" ? { content: message } : message;
 
-const MessageBubble = ({ msg, isMe }) => {
+  // یکسان‌سازی فیلدهای قدیم و جدید
+  const content = msg.text || msg.content || "";
+  const createdAt = msg.timestamp || msg.createdAt;
+  const messageType = msg.messageType || "text";
+  const mediaUrl = msg.mediaUrl || "";
+  
+  // برای وضعیت خوانده شدن از status جدید یا فیلدهای قبلی استفاده میکنیم
+  const isRead = msg.status === "read" || msg.isRead;
+  const isDelivered = msg.status === "delivered" || msg.status === "read" || msg.isDelivered;
+  const isSending = msg.status === "sending";
+  
+  const ciphertext = msg.ciphertext || null;
+
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  if (!msg) return null;
+
+  const formattedTime = createdAt
+    ? new Date(createdAt).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+
+  const displayText =
+    messageType === "text"
+      ? ciphertext
+        ? "🔒 پیام رمزنگاری شده"
+        : content || ""
+      : content || "";
+
   return (
-    <div
-      className={`flex ${isMe ? "justify-end" : "justify-start"} mb-2`}
-    >
+    <div className={`flex mb-2 ${isOwnMessage ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[80%] px-4 py-2 rounded-2xl text-sm md:text-base ${
-          isMe
-            ? "bg-blue-600 text-white rounded-br-sm"
-            : "bg-slate-800 text-slate-100 rounded-bl-sm"
-        } shadow-lg shadow-black/20 border border-white/10`}
+        className={`
+          max-w-[75%] rounded-2xl px-3 py-2 text-sm shadow-md 
+          ${
+            isOwnMessage
+              ? "bg-blue-600/90 text-white rounded-br-sm"
+              : "bg-slate-800/90 text-slate-50 rounded-bl-sm"
+          }
+        `}
       >
-        {/* نام فرستنده */}
-        <div className="text-xs text-slate-300 mb-1">
-          {msg.from}
-        </div>
-        
-        {/* محتوای پیام (عکس یا متن) */}
-        <div className="whitespace-pre-wrap break-all mt-1 select-text" dir="auto">
-          {msg.mediaUrl ? (
-            <div className="flex flex-col gap-2">
-              
-              {/* 1. نمایش تصویر (دقیقاً با استایل‌های قبلی شما) */}
-              {msg.messageType === "image" && (
-                <img 
-                  src={msg.mediaUrl} 
-                  alt="attachment" 
-                  className="max-w-full h-auto max-h-64 rounded-lg object-cover cursor-pointer hover:opacity-90 transition-opacity border border-white/10"
-                  onClick={() => window.open(msg.mediaUrl, '_blank')}
-                  title="برای بزرگنمایی کلیک کنید"
-                />
-              )}
+        {messageType === "image" && mediaUrl && (
+          <div className="mb-1">
+            <img
+              src={mediaUrl}
+              alt={content || "تصویر"}
+              className="rounded-lg max-h-64 object-cover cursor-pointer hover:opacity-90 transition"
+              onClick={() => setIsExpanded(!isExpanded)}
+            />
+          </div>
+        )}
 
-              {/* 2. نمایش ویدیو (با استایل هماهنگ با تصویر) */}
-              {msg.messageType === "video" && (
-                <video 
-                  src={msg.mediaUrl} 
-                  controls 
-                  className="max-w-full h-auto max-h-64 rounded-lg border border-white/10"
-                />
-              )}
+        {messageType === "video" && mediaUrl && (
+          <div className="mb-1">
+            <video src={mediaUrl} controls className="rounded-lg max-h-64 bg-black" />
+          </div>
+        )}
 
-              {/* 3. نمایش صوت */}
-              {msg.messageType === "audio" && (
-                <audio 
-                  src={msg.mediaUrl} 
-                  controls 
-                  className="max-w-full"
-                />
-              )}
+        {messageType === "audio" && mediaUrl && (
+          <div className="mb-1 , w-xs">
+            <audio src={mediaUrl} controls className="w-full" />
+          </div>
+        )}
 
-              {/* 4. نمایش فایل‌های عمومی (مثل PDF, ZIP و...) با یک دکمه دانلود هماهنگ با تم */}
-              {msg.messageType === "file" && (
-                <a 
-                  href={msg.mediaUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="inline-flex items-center gap-2 px-4 py-3 bg-white/10 rounded-lg hover:bg-white/20 transition-colors border border-white/10 w-fit text-sm"
-                  download
-                >
-                  📄 دانلود فایل
-                </a>
-              )}
+        {messageType === "file" && mediaUrl && (
+          <div className="mb-1">
+            <a
+              href={mediaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs underline break-all"
+            >
+              {content || "دانلود فایل"}
+            </a>
+          </div>
+        )}
 
-              {/* اگر متنی همراه فایل/عکس بود، زیر آن نمایش داده می‌شود (کد قبلی شما) */}
-              {msg.text && (
-                <span className="select-text text-xs opacity-80">{msg.text}</span>
-              )}
-            </div>
-          ) : (
-            /* در صورتی که فایلی وجود نداشت، فقط متن پیام رندر می‌شود */
-            msg.text
-          )}
-        </div>
+        {displayText && messageType === "text" && (
+          <p className="whitespace-pre-line break-words text-sm">
+            {displayText}
+          </p>
+        )}
 
-        
-        {/* زمان پیام */}
-        <div className="flex justify-end items-center gap-1 mt-1">
-          <span className="text-[10px] text-slate-400">
-            {msg.time || (msg.timestamp && new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}
-          </span>
-          {/* نمایش وضعیت ارسال (اختیاری - بر اساس کدهای قبلی شما) */}
-          {isMe && msg.status === "sending" && (
-            <svg className="w-3 h-3 text-slate-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+        <div className="flex items-center justify-between mt-1 text-[0.65rem] opacity-80 gap-3">
+          <span className="text-[0.65rem]">{formattedTime}</span>
+
+          {isOwnMessage && (
+            <span className="flex items-center gap-1 text-[0.6rem]">
+              {isSending && (
+                <span>⏳</span>
+              )}
+              {isDelivered && !isRead && !isSending && (
+                <span className="text-white">✓✓</span>
+              )}
+              {isRead && !isSending && (
+                <span className="text-blue-300 drop-shadow-sm font-bold">✓✓</span>
+              )}
+              {!isDelivered && !isRead && !isSending && (
+                <span>✓</span>
+              )}
+            </span>
           )}
         </div>
       </div>
