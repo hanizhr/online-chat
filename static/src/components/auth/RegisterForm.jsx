@@ -3,6 +3,9 @@ import { AuthContext } from "../../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 const RegisterForm = () => {
+  // استیت‌های جدید برای نام و نام خانوادگی
+  const [fn, setfn] = useState("");
+  const [ln, setln] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -19,7 +22,7 @@ const RegisterForm = () => {
     setError("");
     setLoading(true);
     try {
-      await register(username, password);
+      await register( username, password,fn, ln,);
       navigate("/chat");
     } catch (err) {
       setError(err.message);
@@ -29,9 +32,38 @@ const RegisterForm = () => {
   };
 
   return (
-    // تخصیص dir="rtl" و تنظیم فاصله‌ها مشابه فرم ورود
     <form className="flex flex-col gap-4 mt-2 animate-in fade-in duration-500" onSubmit={handleSubmit} dir="rtl">
       
+      {/* گروه ورودی نام */}
+      <div className="relative group">
+        <span className="absolute top-1/2 -translate-y-1/2 right-4 text-slate-400 text-lg transition-colors duration-300 group-focus-within:text-blue-400 pointer-events-none">
+          📝
+        </span>
+        <input 
+          type="text" 
+          placeholder="نام" 
+          value={fn} 
+          onChange={(e) => setfn(e.target.value)} 
+          required 
+          className="w-full bg-white/5 border border-white/10 rounded-xl py-3.5 pl-4 pr-12 text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500/50 focus:bg-white/10 focus:border-blue-400/30 transition-all duration-300 backdrop-blur-sm shadow-inner text-sm md:text-base"
+        />
+      </div>
+
+      {/* گروه ورودی نام خانوادگی */}
+      <div className="relative group">
+        <span className="absolute top-1/2 -translate-y-1/2 right-4 text-slate-400 text-lg transition-colors duration-300 group-focus-within:text-blue-400 pointer-events-none">
+          📝
+        </span>
+        <input 
+          type="text" 
+          placeholder="نام خانوادگی" 
+          value={ln} 
+          onChange={(e) => setln(e.target.value)} 
+          required 
+          className="w-full bg-white/5 border border-white/10 rounded-xl py-3.5 pl-4 pr-12 text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500/50 focus:bg-white/10 focus:border-blue-400/30 transition-all duration-300 backdrop-blur-sm shadow-inner text-sm md:text-base"
+        />
+      </div>
+
       {/* گروه ورودی نام کاربری */}
       <div className="relative group">
         <span className="absolute top-1/2 -translate-y-1/2 right-4 text-slate-400 text-lg transition-colors duration-300 group-focus-within:text-blue-400 pointer-events-none">

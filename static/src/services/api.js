@@ -37,11 +37,11 @@ export const loginApi = async (username, password) => {
   return data;
 };
 
-export const registerApi = async (username, password) => {
+export const registerApi = async (username, password,fn,ln) => {
   const res = await fetch("/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password,fn,ln }),
   });
   
   const data = await res.json();
@@ -119,14 +119,14 @@ export const fetchProfileApi = async () => {
   return res.json();
 };
 
-export const updateProfileApi = async (username, profilePic) => {
+export const updateProfileApi = async (username,fn,ln, profilePic) => {
   const res = await fetch("/profile", {
     method: "PUT",
     headers: { 
       "Content-Type": "application/json",
       ...getAuthHeader()
     },
-    body: JSON.stringify({ username, profilePic }),
+    body: JSON.stringify({ username,fn,ln, profilePic }),
   });
   
   const data = await res.json();

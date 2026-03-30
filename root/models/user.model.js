@@ -1,17 +1,17 @@
 import { client } from '../config/database.js';
 import crypto from 'crypto';
 
-export const registerUser = async (username, password, profilePic = '') => {
+export const registerUser = async (username, password,fn,ln, profilePic = '') => {
   const id = crypto.randomUUID();
   
   // برای جلوگیری از خطای undefined در LibSQL، حتماً مطمئن می‌شویم متغیرها undefined نیستند
   const safeProfilePic = profilePic || '';
 
   await client.execute({
-    sql: "INSERT INTO users (id, username, password, profilePic) VALUES (?, ?, ?, ?)",
-    args: [id, username, password, safeProfilePic]
+    sql: "INSERT INTO users (id, username, password,fn,ln,profilePic) VALUES (?, ?, ?, ?, ?, ?)",
+    args: [id, username, password,fn,ln,safeProfilePic]
   });
-  
+  console.log(id, username, password,fn,ln,safeProfilePic)
   return { id, username, profilePic: safeProfilePic };
 };
 
@@ -43,7 +43,7 @@ export const getUserById = async (id) => {
   if (!id) return null;
 
   const result = await client.execute({
-    sql: "SELECT id, username, profilePic FROM users WHERE id = ?",
+    sql: "SELECT * FROM users WHERE id = ?",
     args: [id]
   });
   
@@ -51,12 +51,12 @@ export const getUserById = async (id) => {
 };
 
 // آپدیت مشخصات کاربر
-export const updateUser = async (id, newUsername, newProfilePic) => {
+export const updateUser = async (id, newUsername,fn,ln, newProfilePic) => {
   const safeProfilePic = newProfilePic || '';
   
   await client.execute({
-    sql: "UPDATE users SET username = ?, profilePic = ? WHERE id = ?",
-    args: [newUsername, safeProfilePic, id]
+    sql: "UPDATE users SET username = ? , fn = ? , ln = ? , profilePic = ? WHERE id = ?",
+    args: [newUsername,fn,ln, safeProfilePic, id]
   });
   return { 
     id: id, 
@@ -70,7 +70,7 @@ export const getUserProfile = async (username) => {
   if (!username) return null;
 
   const result = await client.execute({
-    sql: "SELECT id, username, profilePic FROM users WHERE username = ?",
+    sql: "SELECT * FROM users WHERE username = ?",
     args: [username]
   });
   

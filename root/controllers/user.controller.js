@@ -52,14 +52,20 @@ export const updateProfile = async (req, res) => {
 
     const currentUserId = req.user.id; 
     
-    const { username, profilePic } = req.body;
+    const { username,fn,ln, profilePic } = req.body;
 
     if (!username) {
       return res.status(400).json({ error: "نام کاربری نمی‌تواند خالی باشد" });
     }
+    if (!fn) {
+      return res.status(400).json({ error: "نام نمی‌تواند خالی باشد" });
+    }
+    if (!ln) {
+      return res.status(400).json({ error: "نام خانوادگی نمی‌تواند خالی باشد" });
+    }
+    
 
-
-    const updatedUser = await updateUser(currentUserId, username, profilePic);
+    const updatedUser = await updateUser(currentUserId, username,fn,ln, profilePic);
 
     
     const payload = { 

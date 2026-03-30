@@ -81,199 +81,6 @@ async function decryptMessage(payload) {
   return decoder.decode(decryptedBuffer);
 }
 
-// const ChatArea = ({ selectedUser, onBack }) => {
-//   const { user } = useContext(AuthContext);
-//   const socket = useContext(SocketContext);
-//   const [messages, setMessages] = useState([]);
-//   // وقتی مخاطب عوض می‌شود، تاریخچه را از سرور می‌گیریم
-//   useEffect(() => {
-//     if (selectedUser && socket) {
-//       setMessages([]);
-//       socket.emit("getHistory", { user1: user.username, user2: selectedUser });
-//     }
-//   }, [selectedUser, socket, user.username]);
-
-//   useEffect(() => {
-//     if (!socket) return;
-
-//     // 🔴 آپدیت شده: پشتیبانی از تمام فیلدهای جدید و قدیمی دیتابیس
-//   // در فایل ChatArea.jsx این تابع را پیدا و اصلاح کنید:
-//   const normalizeDecryptedMessage = async (msg) => {
-//     try {
-//       const text = await decryptMessage(msg);
-      
-//       return {
-//         id: msg.id || msg._id,
-//         clientId: msg.clientId || msg.id?.toString(),
-//         from: msg.fromUser || msg.from_user || msg.from,
-//         to: msg.toUser || msg.to_user || msg.to,
-//         text: text || msg.content || "",
-//         timestamp: msg.createdAt ? new Date(msg.createdAt) : new Date(msg.time || Date.now()),
-//         status: msg.status || "sent",
-//         // 🔴 این دو خط به آبجکت نهایی می‌گویند که پیام عکس است
-//         messageType: msg.messageType || "text",
-//         mediaUrl: msg.mediaUrl || null
-//       };
-//     } catch (err) {
-//       console.error("Decryption error:", err);
-//       return {
-//         id: msg.id || crypto.randomUUID(),
-//         from: msg.fromUser || msg.from,
-//         to: msg.toUser || msg.to,
-//         text: "[خطا در رمزگشایی]",
-//         timestamp: new Date(),
-//         status: "failed",
-//         messageType: msg.messageType || "text",
-//         mediaUrl: msg.mediaUrl || null
-//       };
-//     }
-//   };
-
-
-//     const handleHistory = async (historyMessages) => {
-//       const decrypted = await Promise.all(
-//         historyMessages.map(normalizeDecryptedMessage)
-//       );
-//       setMessages(decrypted);
-//     };
-
-//     // 🔴 آپدیت شده: تشخیص گیرنده و فرستنده با ساختار جدید
-//     const handlePrivateMsg = async (msg) => {
-//       const sender = msg.fromUser || msg.from_user || msg.from;
-//       const receiver = msg.toUser || msg.to_user || msg.to;
-
-//       // فقط پیام‌های مربوط به چت انتخاب‌شده
-//       if (sender === selectedUser || receiver === selectedUser) {
-//         const normalized = await normalizeDecryptedMessage(msg);
-//         setMessages((prev) => [...prev, normalized]);
-
-//         // اگر پیام برای من است، تیک خوانده شدن را بفرست
-//         if (receiver === user.username) {
-//           socket.emit("messages:read", { chatUser: sender });
-//         }
-//       }
-//     };
-
-//     const updateMsgStatus = (data, status) => {
-//       setMessages((prev) =>
-//         prev.map((m) => {
-//           if (m.clientId === data.clientId) {
-//             return {
-//               ...m,
-//               status
-//             };
-//           }
-//           return m;
-//         })
-//       );
-//     };
-
-//     socket.on("history", handleHistory);
-//     socket.on("private", handlePrivateMsg);
-//     socket.on("message:ack", (data) => updateMsgStatus(data, "sent"));
-//     socket.on("message:delivered", (data) => updateMsgStatus(data, "delivered"));
-//     socket.on("message:read", (data) => updateMsgStatus(data, "read"));
-
-//     return () => {
-//       socket.off("history", handleHistory);
-//       socket.off("private", handlePrivateMsg);
-//       socket.off("message:ack");
-//       socket.off("message:delivered");
-//       socket.off("message:read");
-//     };
-//   }, [socket, selectedUser, user.username]);
-// const handleSend = async (payload) => {
-//   if (!socket || !selectedUser || !payload) return;
-
-//   let textToSend = "";
-//   let messageType = "text";
-//   let mediaUrl = null;
-
-//   // تشخیص نوع پیام ورودی
-//   if (typeof payload === "string") {
-//     textToSend = payload;
-//   } else {
-//     // اگر ورودی آبجکت بود (چه متن چه فایل)
-//     textToSend = payload.content || payload.text || "";
-//     messageType = payload.messageType || "text";
-//     mediaUrl = payload.mediaUrl || null;
-//   }
-
-//   if (!textToSend && !mediaUrl) return;
-
-//   const clientId = crypto.randomUUID();
-//   const newLocalMsg = {
-//     id: clientId,
-//     clientId,
-//     from: user.username,
-//     to: selectedUser,
-//     text: textToSend,
-//     messageType: messageType,
-//     mediaUrl: mediaUrl,
-//     timestamp: new Date(),
-//     status: "sending"
-//   };
-
-//   setMessages((prev) => [...prev, newLocalMsg]);
-
-//   try {
-//     const encryptedData = await encryptMessage(textToSend);
-
-//     // ارسال به سرور - حتما فیلدهای نوع و آدرس رسانه را بفرستید
-//     socket.emit("private", {
-//       ...encryptedData, // شامل فیلد message
-//       to: selectedUser,
-//       clientId: clientId,
-//       messageType: messageType,
-//       mediaUrl: mediaUrl 
-//     });
-//   } catch (err) {
-//     console.error("Send error:", err);
-//   }
-// };
-
-//   if (!selectedUser) {
-//     return (
-//       <div className=" hidden md:flex flex-1 items-center justify-center bg-linear-to-br from-slate-950 to-blue-950/8">
-//         <div className="flex flex-col items-center justify-center bg-white/5 backdrop-blur-2xl p-10 rounded-3xl border" >
-//           <div className="text-6xl mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">💬</div>
-//           <h2 className="text-2xl font-bold text-slate-100 mb-3 tracking-wide">به Bitgram خوش آمدید</h2>
-//           <p className="text-slate-400 text-sm leading-relaxed">
-//             برای شروع گفتگو، یک کاربر را از لیست انتخاب کنید یا نام او را جستجو نمایید.
-//           </p>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="flex-1 flex flex-col bg-linear-to-br from-slate-950 via-slate-900 to-blue-950/80 h-dvh">
-//       <div dir="ltr" className="flex items-center justify-between px-4 py-3 md:px-6 md:py-4 bg-slate-950/15 sticky top-0 backdrop-blur-xl border-b border-whit">
-        
-//         <div className="flex flex-col">
-          
-//           <strong className="text-blue-100 font-bold text-lg tracking-wide">{selectedUser}</strong>
-//         </div>
-//         <button
-//           dir="rtl"
-//           class="text-white  md:hidden"
-//           onClick={onBack}
-//           >
-//           <span className="fixed bg-white w-3 h-1 rounded-l-full rotate-45 -translate-y-1"></span>
-//           <span className="fixed bg-white w-5 h-1 rounded-full"></span>
-//           <span className="fixed bg-white w-3 h-1 rounded-l-full -rotate-45 translate-y-1"></span>
-//         </button>
-//       </div>
-
-//       <MessageList messages={messages} myUsername={user.username} />
-//       <MessageInput onSend={handleSend} />
-//     </div>
-//   );
-// };
-
-// export default ChatArea;
-// ... (توابع رمزنگاری و import ها در بالای فایل بدون تغییر باقی می‌مانند) ...
-
 const ChatArea = ({ selectedUser, onBack }) => {
   const { user } = useContext(AuthContext);
   const socket = useContext(SocketContext);
@@ -291,8 +98,8 @@ const ChatArea = ({ selectedUser, onBack }) => {
 
   useEffect(() => {
     if (!socket || !selectedUser?.id) return;
-
-    // ۲. یکسان‌سازی پیام‌های دریافتی با فیلدهای جدید (fromUserId و toUserId)
+    
+    // ۲. یکسان‌سازی پیام‌های دریافتی با sفیلدهای جدید (fromUserId و toUserId)
     const normalizeDecryptedMessage = async (msg) => {
       try {
         const text = await decryptMessage(msg);
@@ -329,7 +136,9 @@ const ChatArea = ({ selectedUser, onBack }) => {
       );
       setMessages(decrypted);
     };
-
+    setInterval(() => {
+      console.log(messages)
+    }, 10000);
     const handlePrivateMsg = async (msg) => {
       const sender = msg.fromUserId || msg.fromUser || msg.from;
       const receiver = msg.toUserId || msg.toUser || msg.to;
@@ -337,7 +146,11 @@ const ChatArea = ({ selectedUser, onBack }) => {
       // بررسی بر اساس آیدی کاربر انتخاب شده
       if (sender === selectedUser.id || receiver === selectedUser.id) {
         const normalized = await normalizeDecryptedMessage(msg);
-        setMessages((prev) => [...prev, normalized]);
+        setMessages((prev) => {
+          const exists = prev.some((m) => m.clientId === normalized.clientId || m.id === normalized.id);
+          if (exists) return prev;
+          return [...prev, normalized];
+        });
 
         // اگر پیام برای من است، تیک خوانده شدن را بفرست (با آیدی فرستنده)
         if (receiver === user.userId) {
@@ -358,19 +171,19 @@ const ChatArea = ({ selectedUser, onBack }) => {
     };
 
     socket.on("history", handleHistory);
-    socket.on("private", handlePrivateMsg);
+    socket.on("message", handlePrivateMsg);
     socket.on("message:ack", (data) => updateMsgStatus(data, "sent"));
     socket.on("message:delivered", (data) => updateMsgStatus(data, "delivered"));
     socket.on("message:read", (data) => updateMsgStatus(data, "read"));
 
     return () => {
       socket.off("history", handleHistory);
-      socket.off("private", handlePrivateMsg);
+      socket.off("message", handlePrivateMsg);
       socket.off("message:ack");
       socket.off("message:delivered");
       socket.off("message:read");
     };
-  }, [socket, selectedUser?.id, user?.userId]);
+  }, [socket, selectedUser, user?.userId]);
 
   const handleSend = async (payload) => {
     if (!socket || !selectedUser?.id || !payload) return;
@@ -395,7 +208,7 @@ const ChatArea = ({ selectedUser, onBack }) => {
       clientId,
       from: user.userId, // استفاده از آیدی خودم
       to: selectedUser.id, // استفاده از آیدی مخاطب
-      text: textToSend,
+      content: textToSend,
       messageType: messageType,
       mediaUrl: mediaUrl,
       timestamp: new Date(),

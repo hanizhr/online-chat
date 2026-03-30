@@ -1,7 +1,6 @@
 import { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 import { searchUsersApi } from "../../services/api";
-import { useNavigate } from "react-router-dom";
 import UserItem from "./UserItem";
 
 const Sidebar = ({
@@ -9,9 +8,10 @@ const Sidebar = ({
   onlineUsers = [],
   selectedUser, // اکنون انتظار می‌رود یک آبجکت باشد: { id, username }
   onSelectUser,
+  onmenu,
+  menu
 }) => {
   const { user } = useContext(AuthContext); 
-  const navigate = useNavigate();
   
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -64,7 +64,7 @@ const Sidebar = ({
 
         {/* دکمه پروفایل */}
         <button
-          onClick={() => navigate('/profile')}
+          onClick={() => onmenu(!menu)}
           className="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-blue-500/20 text-slate-300 hover:text-blue-300 border border-white/5 transition-all duration-300 flex items-center gap-2"
         >
           <span>{currentUsername || "کاربر"}</span>

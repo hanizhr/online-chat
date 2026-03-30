@@ -6,7 +6,8 @@ const JWT_SECRET = process.env.JWT_SECRET_KEY;
 
 export const register = async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, password,fn,ln  } = req.body;
+
     if (!username || !password) {
       return res.status(400).json({ error: "Username and password are required" });
     }
@@ -18,7 +19,7 @@ export const register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
     
-    const user = await registerUser(username, hashedPassword);
+    const user = await registerUser(username, hashedPassword,fn,ln);
     const payload = { 
         id: user.id, 
         username: user.username 
@@ -37,7 +38,7 @@ export const register = async (req, res) => {
     });
   } catch (error) {
     console.error("Register Error:", error);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Internal server error1" });
   }
 };
 

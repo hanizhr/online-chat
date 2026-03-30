@@ -11,6 +11,8 @@ export const initDb = async () => {
         id TEXT PRIMARY KEY,
         username TEXT UNIQUE NOT NULL,
         password TEXT NOT NULL,
+        fn TEXT NOT NULL,
+        ln TEXT NOT NULL,
         profilePic TEXT DEFAULT ''
       )
     `);

@@ -31,18 +31,6 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  // const login = async (username, password) => {
-  //   const data = await loginApi(username, password);
-  //   setUser({ username });
-  //   return data;
-  // };
-
-  // const register = async (username, password) => {
-  //   const data = await registerApi(username, password);
-  //   setUser({ username, userId: data.user.id });
-  //   return data;
-  // };
-
   const login = async (username, password) => {
   const data = await loginApi(username, password);
     // دریافت و ذخیره آیدی کاربر در زمان لاگین
@@ -55,8 +43,8 @@ export const AuthProvider = ({ children }) => {
   return data;
   };
 
-  const register = async (username, password) => {
-    const data = await registerApi(username, password);
+  const register = async (username, password,fn,ln) => {
+    const data = await registerApi(username, password,fn,ln);
     // دریافت و ذخیره آیدی کاربر در زمان ثبت‌نام
     if (data && data.user) {
       setUser({
